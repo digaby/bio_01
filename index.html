@@ -1,1622 +1,751 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Explorando el ADN: Una mirada a la genética desde Enfermería</title>
-  <!-- Librería Three.js para renderizado 3D interactivo -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <style>
-    :root {
-      --primary: #0f4c81;       /* Azul clínico profundo */
-      --primary-light: #1e6fb8;
-      --secondary: #00a896;     /* Verde agua / biotecnología */
-      --accent: #f4a261;        /* Acento cálido para gamificación */
-      --bg-body: #f4f7fb;
-      --bg-card: #ffffff;
-      --text-main: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --success: #10b981;
-      --danger: #ef4444;
-      --radius: 14px;
-      --shadow: 0 10px 25px -5px rgba(15, 76, 129, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      background-color: var(--bg-body);
-      color: var(--text-main);
-      line-height: 1.6;
-    }
-
-    /* NAVEGACIÓN SUPERIOR */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 0.85rem 5%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-weight: 700;
-      color: var(--primary);
-      font-size: 1.1rem;
-    }
-
-    .brand-icon {
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      color: white;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-size: 1.3rem;
-    }
-
-    nav {
-      display: flex;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-    }
-
-    nav a {
-      text-decoration: none;
-      color: var(--text-main);
-      font-weight: 600;
-      font-size: 0.92rem;
-      transition: color 0.2s;
-    }
-
-    nav a:hover {
-      color: var(--secondary);
-    }
-
-    .progress-pill {
-      background: #e0f2fe;
-      color: var(--primary);
-      padding: 0.35rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    /* HERO SECTION */
-    .hero {
-      background: linear-gradient(135deg, #0b3960 0%, #0f4c81 55%, #00897b 100%);
-      color: white;
-      padding: 4.5rem 5% 4rem;
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 2.5rem;
-      align-items: center;
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 0.35rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      margin-bottom: 1rem;
-      text-transform: uppercase;
-    }
-
-    .hero h1 {
-      font-size: clamp(1.9rem, 3.5vw, 2.85rem);
-      line-height: 1.2;
-      margin-bottom: 1rem;
-    }
-
-    .hero p {
-      font-size: 1.08rem;
-      opacity: 0.92;
-      max-width: 650px;
-      margin-bottom: 1.8rem;
-    }
-
-    .hero-buttons {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      padding: 0.75rem 1.35rem;
-      border-radius: 10px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      border: none;
-      font-size: 0.92rem;
-      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    .btn:hover {
-      transform: translateY(-2px);
-    }
-
-    .btn-primary {
-      background: var(--secondary);
-      color: white;
-      box-shadow: 0 8px 20px rgba(0, 168, 150, 0.35);
-    }
-
-    .btn-outline {
-      background: rgba(255, 255, 255, 0.12);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-    }
-
-    /* TARJETA ODS EN HERO */
-    .dna-card {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: var(--radius);
-      padding: 1.75rem;
-      backdrop-filter: blur(8px);
-    }
-
-    .dna-card h3 {
-      font-size: 1.05rem;
-      margin-bottom: 1rem;
-      color: #a7f3d0;
-    }
-
-    .ods-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      font-size: 0.92rem;
-    }
-
-    .ods-list li {
-      background: rgba(0, 0, 0, 0.2);
-      padding: 0.65rem 0.9rem;
-      border-radius: 8px;
-    }
-
-    /* CONTENEDORES DE SECCIÓN */
-    section {
-      padding: 4rem 5%;
-      max-width: 1320px;
-      margin: 0 auto;
-    }
-
-    .section-header {
-      margin-bottom: 2.25rem;
-    }
-
-    .section-tag {
-      color: var(--secondary);
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .section-header h2 {
-      font-size: 1.9rem;
-      color: var(--primary);
-      margin-top: 0.25rem;
-    }
-
-    .section-header p {
-      color: var(--text-muted);
-      max-width: 760px;
-      margin-top: 0.5rem;
-    }
-
-    /* COMPETENCIAS Y OBJETIVOS */
-    .cards-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .card {
-      background: var(--bg-card);
-      padding: 1.75rem;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    .card-icon {
-      font-size: 1.8rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .card h3 {
-      color: var(--primary);
-      margin-bottom: 0.6rem;
-      font-size: 1.15rem;
-    }
-
-    /* SEMANAS INTERACTIVAS (TABS) */
-    .weeks-tabs {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-bottom: 1.5rem;
-    }
-
-    .tab-btn {
-      padding: 0.8rem 1.3rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: white;
-      font-weight: 700;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: white;
-      border-color: var(--primary);
-      box-shadow: 0 6px 15px rgba(15, 76, 129, 0.2);
-    }
-
-    .week-panel {
-      display: none;
-      background: var(--bg-card);
-      border-radius: var(--radius);
-      padding: 2rem;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      animation: fadeIn 0.3s ease;
-    }
-
-    .week-panel.active {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 2rem;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .week-meta {
-      background: #f8fafc;
-      padding: 1.35rem;
-      border-radius: 12px;
-      border-left: 4px solid var(--secondary);
-    }
-
-    .week-meta h4 {
-      color: var(--primary);
-      margin-bottom: 0.5rem;
-    }
-
-    .check-complete {
-      margin-top: 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      font-weight: 600;
-      color: var(--primary);
-      cursor: pointer;
-    }
-
-    /* =========================================================
-       LABORATORIO INTERACTIVO 3D (ESTILO ASSEMBLR EDU)
-    ========================================================= */
-    .lab-wrapper {
-      background: #0b1120;
-      color: #f8fafc;
-      border-radius: 18px;
-      padding: 1.75rem;
-      box-shadow: 0 20px 40px rgba(11, 17, 32, 0.25);
-      border: 1px solid #1e293b;
-    }
-
-    .lab-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      margin-bottom: 1.25rem;
-    }
-
-    .assemblr-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: linear-gradient(90deg, rgba(0, 168, 150, 0.22), rgba(56, 189, 248, 0.22));
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
-      padding: 0.35rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-
-    .lab-controls {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .ctrl-btn {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-      padding: 0.5rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .ctrl-btn:hover {
-      background: #334155;
-      border-color: #38bdf8;
-    }
-
-    .ctrl-btn.active {
-      background: var(--secondary);
-      color: white;
-      border-color: var(--secondary);
-    }
-
-    .lab-3d-grid {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 1.5rem;
-      align-items: stretch;
-    }
-
-    /* ESCENARIO 3D */
-    .stage-container {
-      position: relative;
-      height: 500px;
-      background: radial-gradient(circle at center, #16233b 0%, #090d16 100%);
-      border-radius: 14px;
-      border: 1px solid #1e293b;
-      overflow: hidden;
-      cursor: grab;
-      user-select: none;
-      touch-action: none;
-    }
-
-    .stage-container:active {
-      cursor: grabbing;
-    }
-
-    #dnaCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .stage-hint {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      background: rgba(15, 23, 42, 0.8);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 0.4rem 0.75rem;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      pointer-events: none;
-    }
-
-    /* PINES FLOTANTES 3D (HOTSPOTS ESTILO ASSEMBLR EDU) */
-    .hotspot-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .hotspot-pin {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      background: rgba(15, 23, 42, 0.88);
-      color: #ffffff;
-      border: 1.5px solid #38bdf8;
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      white-space: nowrap;
-      pointer-events: auto;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      transition: transform 0.15s, background 0.15s;
-      display: flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-
-    .hotspot-pin:hover {
-      background: #0284c7;
-      transform: translate(-50%, -50%) scale(1.08);
-      z-index: 10;
-    }
-
-    .hotspot-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    /* PANEL INSPECTOR MOLECULAR Y CLÍNICO */
-    .inspector-panel {
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 14px;
-      padding: 1.4rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .legend-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .chip-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #f1f5f9;
-      padding: 0.35rem 0.65rem;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: all 0.2s;
-    }
-
-    .chip-btn:hover, .chip-btn.active {
-      border-color: #38bdf8;
-      background: #0f2942;
-    }
-
-    .color-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .inspector-card {
-      background: rgba(30, 41, 59, 0.65);
-      border-left: 4px solid var(--secondary);
-      border-radius: 10px;
-      padding: 1.15rem;
-    }
-
-    .inspector-card h4 {
-      font-size: 1.12rem;
-      color: #38bdf8;
-      margin-bottom: 0.35rem;
-    }
-
-    .inspector-tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: rgba(0, 168, 150, 0.2);
-      color: #5eead4;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      margin-bottom: 0.65rem;
-    }
-
-    .inspector-card p {
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      margin-bottom: 0.65rem;
-    }
-
-    .clinical-box {
-      background: rgba(15, 76, 129, 0.35);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 0.75rem;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      color: #e0f2fe;
-    }
-
-    /* RETO DE REPLICACIÓN SINCRONIZADO CON EL 3D */
-    .builder-section {
-      margin-top: 1.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .dna-strand {
-      display: flex;
-      gap: 0.65rem;
-      flex-wrap: wrap;
-      margin: 1rem 0;
-    }
-
-    .base-pair {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 10px;
-      padding: 0.65rem;
-      text-align: center;
-      min-width: 72px;
-      flex: 1;
-    }
-
-    .base-template {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #38bdf8;
-    }
-
-    .base-connector {
-      font-size: 0.78rem;
-      color: #94a3b8;
-      margin: 0.2rem 0;
-    }
-
-    .base-select {
-      width: 100%;
-      padding: 0.35rem;
-      border-radius: 6px;
-      border: none;
-      font-weight: 700;
-      text-align: center;
-      background: #334155;
-      color: white;
-      cursor: pointer;
-    }
-
-    .lab-feedback {
-      margin-top: 0.9rem;
-      padding: 0.95rem;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      display: none;
-    }
-
-    /* RÚBRICA INTERACTIVA (24 PUNTOS) */
-    .table-responsive {
-      overflow-x: auto;
-      background: var(--bg-card);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 780px;
-    }
-
-    th, td {
-      padding: 1rem;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-
-    th {
-      background: #f1f5f9;
-      color: var(--primary);
-      font-weight: 700;
-    }
-
-    .rubric-cell {
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .rubric-cell:hover {
-      background: #f0f9ff;
-    }
-
-    .rubric-cell.selected {
-      background: #dcfce7;
-      outline: 2px solid var(--success);
-      font-weight: 600;
-    }
-
-    .score-banner {
-      margin-top: 1.25rem;
-      background: var(--primary);
-      color: white;
-      padding: 1.15rem 1.5rem;
-      border-radius: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-
-    /* FOOTER */
-    footer {
-      background: #0f172a;
-      color: #cbd5e1;
-      padding: 3rem 5%;
-      margin-top: 3rem;
-      font-size: 0.9rem;
-    }
-
-    footer h4 {
-      color: white;
-      margin-bottom: 0.75rem;
-    }
-
-    @media (max-width: 960px) {
-      .hero, .week-panel.active, .lab-3d-grid {
-        grid-template-columns: 1fr;
-      }
-      .stage-container {
-        height: 400px;
-      }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Explorando el ADN · Universidad Mesoamericana</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  /* ============ PALETA UMES (ajusta aquí si necesitas el tono exacto) ============ */
+  :root{
+    --blue:#003A70;        /* Azul institucional */
+    --blue-dark:#00264D;
+    --blue-light:#1B5FA8;
+    --blue-soft:#E8F0F9;
+    --gold:#F2B705;        /* Dorado salesiano */
+    --gold-dark:#C99700;
+    --white:#FFFFFF;
+    --bg:#F5F7FA;
+    --text:#1B2A3F;
+    --muted:#5E6E85;
+    --border:#DCE4EF;
+    --ok:#1E8E5A; --bad:#D13438;
+    --radius:14px;
+    --shadow:0 10px 25px -8px rgba(0,58,112,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);line-height:1.6}
+  body.fs-lock{overflow:hidden}
+
+  /* ============ CABECERA INSTITUCIONAL CON LOGO ============ */
+  .topbar{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff;padding:1.1rem 5%;
+    padding-top:calc(1.1rem + env(safe-area-inset-top,0px));border-bottom:4px solid var(--gold)}
+  .topbar-inner{max-width:1320px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:1.1rem;text-align:left}
+  .logo-wrap{flex:0 0 auto;width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;
+    box-shadow:0 0 0 3px var(--gold),0 10px 24px rgba(0,0,0,.35);overflow:hidden}
+  .logo-wrap img{width:72px;height:72px;object-fit:contain}
+  .logo-fallback{font-weight:800;color:var(--blue);font-size:1.3rem}
+  .uni-name small{display:block;color:var(--gold);font-weight:700;letter-spacing:2px;font-size:.72rem;text-transform:uppercase}
+  .uni-name strong{display:block;font-size:clamp(1.05rem,2.6vw,1.6rem);line-height:1.2;letter-spacing:.3px}
+  .uni-name span{display:block;font-size:.82rem;opacity:.85;margin-top:.15rem}
+
+  header.nav{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:.65rem 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem}
+  nav{display:flex;gap:1.1rem;flex-wrap:wrap}
+  nav a{text-decoration:none;color:var(--blue);font-weight:700;font-size:.9rem;padding:.2rem 0;border-bottom:2px solid transparent;transition:.2s}
+  nav a:hover{border-bottom-color:var(--gold)}
+  .progress-pill{background:var(--blue-soft);color:var(--blue);padding:.35rem .9rem;border-radius:999px;font-size:.83rem;font-weight:700;border:1px solid var(--gold)}
+
+  /* ============ HERO ============ */
+  .hero{background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue) 60%,var(--blue-light) 100%);color:#fff;
+    padding:4rem 5%;display:grid;grid-template-columns:1.3fr .7fr;gap:2.5rem;align-items:center}
+  .badge{display:inline-block;background:rgba(242,183,5,.18);border:1px solid var(--gold);color:var(--gold);padding:.35rem .9rem;border-radius:999px;
+    font-size:.8rem;font-weight:700;letter-spacing:.5px;margin-bottom:1rem;text-transform:uppercase}
+  .hero h1{font-size:clamp(1.8rem,3.5vw,2.8rem);line-height:1.2;margin-bottom:1rem}
+  .hero h1 em{color:var(--gold);font-style:normal}
+  .hero p{font-size:1.05rem;opacity:.93;max-width:650px;margin-bottom:1.7rem}
+  .hero-buttons{display:flex;gap:1rem;flex-wrap:wrap}
+  .btn{padding:.75rem 1.3rem;border-radius:10px;font-weight:700;text-decoration:none;cursor:pointer;border:none;font-size:.92rem;
+    transition:transform .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:.45rem}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--gold);color:var(--blue-dark);box-shadow:0 8px 20px rgba(242,183,5,.35)}
+  .btn-outline{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.4)}
+  .dna-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:var(--radius);padding:1.6rem;backdrop-filter:blur(8px)}
+  .dna-card h3{font-size:1.02rem;margin-bottom:1rem;color:var(--gold)}
+  .ods-list{list-style:none;display:flex;flex-direction:column;gap:.7rem;font-size:.9rem}
+  .ods-list li{background:rgba(0,0,0,.22);padding:.65rem .9rem;border-radius:8px;border-left:3px solid var(--gold)}
+
+  section.block{padding:3.5rem 5%;max-width:1320px;margin:0 auto}
+  .section-header{margin-bottom:2rem}
+  .section-tag{color:var(--gold-dark);font-weight:800;font-size:.82rem;text-transform:uppercase;letter-spacing:1px}
+  .section-header h2{font-size:1.85rem;color:var(--blue);margin-top:.2rem}
+  .section-header p{color:var(--muted);max-width:760px;margin-top:.5rem}
+
+  .cards-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem}
+  .card{background:#fff;padding:1.7rem;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);border-top:4px solid var(--gold)}
+  .card-icon{font-size:1.8rem;margin-bottom:.6rem}
+  .card h3{color:var(--blue);margin-bottom:.5rem;font-size:1.12rem}
+
+  .weeks-tabs{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1.4rem}
+  .tab-btn{padding:.75rem 1.2rem;border-radius:10px;border:1px solid var(--border);background:#fff;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s}
+  .tab-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 6px 15px rgba(0,58,112,.25);border-bottom:3px solid var(--gold)}
+  .week-panel{display:none;background:#fff;border-radius:var(--radius);padding:1.8rem;box-shadow:var(--shadow);border:1px solid var(--border);animation:fadeIn .3s ease}
+  .week-panel.active{display:grid;grid-template-columns:1.4fr 1fr;gap:2rem}
+  .week-panel h3{color:var(--blue)}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .week-meta{background:var(--blue-soft);padding:1.3rem;border-radius:12px;border-left:4px solid var(--gold)}
+  .week-meta h4{color:var(--blue);margin-bottom:.5rem}
+  .check-complete{margin-top:1.2rem;display:flex;align-items:center;gap:.6rem;font-weight:600;color:var(--blue);cursor:pointer}
+
+  /* ============ LABORATORIO 3D ============ */
+  .lab-wrapper{background:var(--blue-dark);color:#f4f7fb;border-radius:18px;padding:1.6rem;box-shadow:0 20px 40px rgba(0,38,77,.3);border:1px solid #0d3d73}
+  .lab-topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:1.2rem}
+  .lab-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(242,183,5,.15);border:1px solid var(--gold);color:var(--gold);padding:.35rem .85rem;border-radius:999px;font-size:.78rem;font-weight:700}
+  .lab-controls{display:flex;gap:.5rem;flex-wrap:wrap}
+  .ctrl-btn{background:#0d3d73;color:#fff;border:1px solid #1b5fa8;padding:.5rem .85rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.35rem}
+  .ctrl-btn:hover{border-color:var(--gold)}
+  .ctrl-btn.active{background:var(--gold);color:var(--blue-dark);border-color:var(--gold)}
+  .lab-3d-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:1.4rem;align-items:stretch}
+
+  .stage-container{position:relative;height:500px;background:radial-gradient(circle at center,#0c3a6e 0%,#021426 100%);border-radius:14px;border:1px solid #0d3d73;
+    overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  .stage-container:active{cursor:grabbing}
+  #dnaCanvas{width:100%;height:100%;display:block}
+  .stage-hint{position:absolute;bottom:12px;left:12px;background:rgba(0,20,45,.82);border:1px solid rgba(255,255,255,.15);padding:.4rem .75rem;border-radius:8px;font-size:.76rem;color:#d6e2f2;pointer-events:none;max-width:70%}
+
+  /* Botones de pantalla completa */
+  .fs-open{position:absolute;top:12px;right:12px;z-index:5;background:var(--gold);color:var(--blue-dark);border:none;border-radius:10px;padding:.55rem .9rem;font-weight:800;font-size:.82rem;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:.4rem}
+  .fs-bar{display:none;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:6;gap:.45rem;flex-wrap:wrap;align-items:center}
+  .fs-bar .ctrl-btn{background:rgba(0,20,45,.85);backdrop-filter:blur(6px)}
+  .fs-exit{margin-left:auto;background:var(--gold);color:var(--blue-dark);border:none;border-radius:10px;padding:.55rem .95rem;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+  .fs-info{display:none;position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;background:rgba(0,20,45,.9);border:1px solid var(--gold);border-radius:12px;padding:.7rem .9rem;font-size:.82rem;color:#e6eefa;max-height:34%;overflow:auto}
+  .fs-info b{color:var(--gold);display:block;margin-bottom:.15rem}
+
+  .stage-container.fs{position:fixed;inset:0;z-index:3000;height:100vh;height:100dvh;border-radius:0;border:none;touch-action:none}
+  .stage-container.fs .fs-open,.stage-container.fs .stage-hint{display:none}
+  .stage-container.fs .fs-bar{display:flex}
+  .stage-container.fs .fs-info{display:block}
+
+  .hotspot-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .hotspot-pin{position:absolute;transform:translate(-50%,-50%);background:rgba(0,20,45,.9);color:#fff;border:1.5px solid var(--gold);padding:.25rem .6rem;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.45);display:flex;align-items:center;gap:.3rem}
+  .hotspot-pin:hover{background:var(--blue-light);z-index:10}
+  .hotspot-dot,.color-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+  .inspector-panel{background:#06305c;border:1px solid #0d3d73;border-radius:14px;padding:1.3rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
+  .legend-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.55rem 0 .75rem}
+  .chip-btn{background:#0d3d73;border:1px solid #1b5fa8;color:#fff;padding:.35rem .65rem;border-radius:8px;font-size:.77rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;transition:.2s}
+  .chip-btn:hover,.chip-btn.active{border-color:var(--gold);background:#02213f}
+  .inspector-card{background:rgba(0,20,45,.5);border-left:4px solid var(--gold);border-radius:10px;padding:1.1rem}
+  .inspector-card h4{font-size:1.1rem;color:var(--gold);margin-bottom:.35rem}
+  .inspector-tag{display:inline-block;font-size:.74rem;font-weight:700;background:rgba(242,183,5,.18);color:#ffd95e;padding:.2rem .55rem;border-radius:6px;margin-bottom:.6rem}
+  .inspector-card p{font-size:.87rem;color:#d6e2f2;margin-bottom:.6rem}
+  .clinical-box{background:rgba(27,95,168,.35);border:1px solid rgba(255,255,255,.2);padding:.75rem;border-radius:8px;font-size:.83rem;color:#eaf2fc}
+
+  .builder-section{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.12)}
+  .dna-strand{display:flex;gap:.65rem;flex-wrap:wrap;margin:1rem 0}
+  .base-pair{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:.65rem;text-align:center;min-width:72px;flex:1}
+  .base-template{font-size:1.25rem;font-weight:800;color:var(--gold)}
+  .base-connector{font-size:.76rem;color:#b7c8de;margin:.2rem 0}
+  .base-select{width:100%;padding:.35rem;border-radius:6px;border:none;font-weight:700;text-align:center;background:#1b5fa8;color:#fff;cursor:pointer}
+  .lab-feedback{margin-top:.9rem;padding:.95rem;border-radius:10px;font-weight:600;font-size:.9rem;display:none}
+
+  /* ============ RÚBRICA ============ */
+  .table-responsive{overflow-x:auto;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;min-width:780px}
+  th,td{padding:1rem;text-align:left;border-bottom:1px solid var(--border);font-size:.9rem}
+  th{background:var(--blue);color:#fff;font-weight:700}
+  .rubric-cell{cursor:pointer;transition:.2s}
+  .rubric-cell:hover{background:#FFF7DB}
+  .rubric-cell.selected{background:#FFF0B3;outline:2px solid var(--gold);font-weight:600}
+  .score-banner{margin-top:1.2rem;background:var(--blue);color:#fff;padding:1.1rem 1.5rem;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-bottom:4px solid var(--gold)}
+
+  footer{background:var(--blue-dark);color:#cfdcec;padding:3rem 5%;margin-top:3rem;font-size:.9rem;border-top:4px solid var(--gold)}
+  footer h4{color:var(--gold);margin-bottom:.75rem}
+
+  @media (max-width:960px){
+    .hero,.week-panel.active,.lab-3d-grid{grid-template-columns:1fr}
+    .stage-container{height:420px}
+  }
+  @media (max-width:560px){
+    .logo-wrap{width:68px;height:68px}.logo-wrap img{width:58px;height:58px}
+    .topbar-inner{gap:.8rem}
+    .fs-open{padding:.65rem 1rem;font-size:.88rem}
+  }
+</style>
 </head>
 <body>
 
-  <!-- BARRA DE NAVEGACIÓN -->
-  <header>
-    <div class="brand">
-      <div class="brand-icon">🧬</div>
-      <div>
-        <div>Módulo Biología · Enfermería</div>
-        <small style="color: var(--text-muted); font-weight: 500;">Aprendizaje-Servicio & DUA</small>
-      </div>
+<!-- ============ ENCABEZADO INSTITUCIONAL ============ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo-wrap">
+      <img src="https://static.wixstatic.com/media/9726ef_c411753c1d2f444f9d63f94c85737f55~mv2.png/v1/fill/w_164,h_165,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/9726ef_c411753c1d2f444f9d63f94c85737f55~mv2.png"
+           alt="Logo Universidad Mesoamericana" onerror="this.outerHTML='<span class=logo-fallback>UMES</span>'">
     </div>
-    <nav>
-      <a href="#inicio">Inicio</a>
-      <a href="#fundamentacion">Competencias</a>
-      <a href="#ruta-aprendizaje">Ruta (4 Semanas)</a>
-      <a href="#laboratorio">Lab Interactivo 3D</a>
-      <a href="#evaluacion">Evaluación</a>
-    </nav>
-    <div class="progress-pill" id="progressDisplay">Progreso: 0% (0/4 semanas)</div>
-  </header>
+    <div class="uni-name">
+      <small>Universidad Salesiana</small>
+      <strong>Universidad Mesoamericana</strong>
+      <span>Guatemala · Módulo de Biología para Enfermería</span>
+    </div>
+  </div>
+</div>
 
-  <!-- HERO PRINCIPAL -->
-  <section class="hero" id="inicio" style="max-width: 100%; margin: 0;">
+<header class="nav">
+  <nav>
+    <a href="#inicio">Inicio</a>
+    <a href="#fundamentacion">Competencias</a>
+    <a href="#ruta-aprendizaje">Ruta (4 Semanas)</a>
+    <a href="#laboratorio">Lab 3D</a>
+    <a href="#evaluacion">Evaluación</a>
+  </nav>
+  <div class="progress-pill" id="progressDisplay">Progreso: 0% (0/4 semanas)</div>
+</header>
+
+<section class="hero" id="inicio">
+  <div>
+    <span class="badge">Biología · Ciencias de la Salud</span>
+    <h1>EXPLORANDO EL <em>ADN</em>: UNA MIRADA A LA GENÉTICA DESDE ENFERMERÍA</h1>
+    <p>Entorno interactivo diseñado bajo el <strong>Diseño Universal para el Aprendizaje (DUA)</strong> y el <strong>Aprendizaje-Servicio (ApS)</strong> para conectar la biología molecular con la valoración clínica, el tamizaje neonatal y la educación comunitaria en salud.</p>
+    <div class="hero-buttons">
+      <a href="#ruta-aprendizaje" class="btn btn-primary">Comenzar Ruta de 4 Semanas →</a>
+      <a href="#laboratorio" class="btn btn-outline">Explorar Modelo 3D de ADN 🧬</a>
+    </div>
+  </div>
+  <div class="dna-card">
+    <h3>🎯 Vinculación con Objetivos de Desarrollo Sostenible</h3>
+    <ul class="ods-list">
+      <li><strong>ODS 3 · Salud y Bienestar:</strong> Prevención de enfermedades genéticas, tamizaje oportuno y farmacogenómica segura.</li>
+      <li><strong>ODS 4 · Educación de Calidad:</strong> Recursos multimodales (DUA), modelado 3D y aprendizaje activo sin barreras.</li>
+      <li><strong>ODS 12 · Prácticas Responsables:</strong> Uso ético de recursos diagnósticos y bioética en el cuidado humano.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="fundamentacion">
+  <div class="section-header">
+    <span class="section-tag">Marco Pedagógico y Clínico</span>
+    <h2>Objetivos y Competencias de Enfermería</h2>
+    <p><strong>Objetivo General:</strong> Comprender los fundamentos moleculares de la herencia y la expresión génica para aplicarlos en la valoración de enfermería, la educación preventiva y la consejería básica en salud comunitaria.</p>
+  </div>
+  <div class="cards-3">
+    <div class="card"><div class="card-icon">🔬</div><h3>Pensamiento Crítico Clínico</h3><p>Diferenciar alteraciones cromosómicas y génicas, analizar árboles genealógicos familiares y relacionar mutaciones con respuestas farmacológicas en el paciente.</p></div>
+    <div class="card"><div class="card-icon">🎨</div><h3>Creatividad e Innovación (DUA)</h3><p>Diseñar infografías, modelos tridimensionales de ADN y guías educativas accesibles para explicar riesgos hereditarios de forma clara al paciente.</p></div>
+    <div class="card"><div class="card-icon">🤝</div><h3>Trabajo Colaborativo y Liderazgo</h3><p>Asumir roles en simulaciones clínicas, ejecutar jornadas de tamizaje y construir propuestas de educación en salud de forma interprofesional.</p></div>
+  </div>
+</section>
+
+<section class="block" id="ruta-aprendizaje">
+  <div class="section-header">
+    <span class="section-tag">Metodología de Aprendizaje-Servicio</span>
+    <h2>Planificación Modular en 4 Semanas</h2>
+    <p>Selecciona cada semana para explorar los contenidos de genética, las actividades prácticas y marcar tu avance.</p>
+  </div>
+  <div class="weeks-tabs">
+    <button class="tab-btn active" onclick="openWeek(0)">Semana 1: Exploración y Diagnóstico</button>
+    <button class="tab-btn" onclick="openWeek(1)">Semana 2: Investiga, Aprende y Diseña</button>
+    <button class="tab-btn" onclick="openWeek(2)">Semana 3: Actúa y Presta el Servicio</button>
+    <button class="tab-btn" onclick="openWeek(3)">Semana 4: Reflexiona y Evalúa</button>
+  </div>
+
+  <div class="week-panel active" id="week-0">
     <div>
-      <span class="badge">Curso de Biología · Ciencias de la Salud</span>
-      <h1>EXPLORANDO EL ADN: UNA MIRADA A LA GENÉTICA DESDE ENFERMERÍA</h1>
-      <p>
-        Un entorno interactivo diseñado bajo los principios del <strong>Diseño Universal para el Aprendizaje (DUA)</strong> y <strong>Aprendizaje-Servicio (ApS)</strong> para conectar la biología molecular con la valoración clínica, el tamizaje neonatal y la educación comunitaria en salud.
-      </p>
-      <div class="hero-buttons">
-        <a href="#ruta-aprendizaje" class="btn btn-primary">Comenzar Ruta de 4 Semanas →</a>
-        <a href="#laboratorio" class="btn btn-outline">Explorar Modelo 3D de ADN 🧬</a>
+      <h3>Semana 1: El Código de la Vida en la Célula</h3>
+      <p style="margin:.75rem 0">Identificación de presaberes sobre biología celular y exploración de la estructura química del ADN y ARN.</p>
+      <ul style="padding-left:1.25rem;display:flex;flex-direction:column;gap:.5rem">
+        <li><strong>Diagnóstico inicial:</strong> Cuestionario interactivo de presaberes y análisis de casos clínicos frecuentes en Guatemala.</li>
+        <li><strong>Arquitectura molecular:</strong> Nucleótidos, enlaces fosfodiéster, puentes de hidrógeno y empaquetamiento en cromosomas.</li>
+        <li><strong>Replicación del ADN:</strong> Enzimas clave (helicasa, ADN polimerasa, ligasa) y puntos de control del ciclo celular (relevancia en oncología).</li>
+      </ul>
+      <label class="check-complete"><input type="checkbox" onchange="updateProgress()" class="week-check"> Marcar Semana 1 como completada</label>
+    </div>
+    <div class="week-meta"><h4>📦 Recursos y Evidencias</h4>
+      <p><strong>Estrategia:</strong> Aprendizaje visual 3D y gamificación.</p>
+      <p><strong>Materiales:</strong> Visor molecular 3D de doble hélice y guía diagnóstica.</p>
+      <p><strong>Entregable:</strong> Mapa conceptual de la replicación y diagnóstico grupal.</p></div>
+  </div>
+
+  <div class="week-panel" id="week-1">
+    <div>
+      <h3>Semana 2: De Genes a Proteínas y Diseño Educativo</h3>
+      <p style="margin:.75rem 0">Comprensión del dogma central de la biología molecular y creación de herramientas educativas para pacientes.</p>
+      <ul style="padding-left:1.25rem;display:flex;flex-direction:column;gap:.5rem">
+        <li><strong>Transcripción y Traducción:</strong> Del gen al ARNm y síntesis proteica en ribosomas (uso de la rueda del código genético).</li>
+        <li><strong>Tipos de Mutaciones:</strong> Silenciosas, sin sentido, de cambio de sentido y de marco de lectura (ejemplo clínico: anemia falciforme y fibrosis quística).</li>
+        <li><strong>Diseño Colaborativo (DUA):</strong> Elaboración de infografías y láminas impresas adaptadas a distintos niveles de alfabetización en salud.</li>
+      </ul>
+      <label class="check-complete"><input type="checkbox" onchange="updateProgress()" class="week-check"> Marcar Semana 2 como completada</label>
+    </div>
+    <div class="week-meta"><h4>📦 Recursos y Evidencias</h4>
+      <p><strong>Estrategia:</strong> Aprendizaje colaborativo y DUA.</p>
+      <p><strong>Materiales:</strong> Tabla de codones, plantillas de infografías clínicas y rúbrica de diseño.</p>
+      <p><strong>Entregable:</strong> Kit visual educativo para consejería de enfermería.</p></div>
+  </div>
+
+  <div class="week-panel" id="week-2">
+    <div>
+      <h3>Semana 3: Genética Clínica y Rol de Enfermería</h3>
+      <p style="margin:.75rem 0">Aplicación práctica de los conocimientos genéticos en escenarios de atención primaria y hospitalaria.</p>
+      <ul style="padding-left:1.25rem;display:flex;flex-direction:column;gap:.5rem">
+        <li><strong>Patrones de Herencia Mendeliana y No Mendeliana:</strong> Autosómica dominante, recesiva, ligada al cromosoma X y herencia mitocondrial.</li>
+        <li><strong>Construcción de Familiogramas:</strong> Simbología estandarizada en enfermería para detectar riesgos hereditarios en 3 generaciones.</li>
+        <li><strong>Tamizaje Neonatal y Farmacogenómica:</strong> Toma adecuada de muestra en papel filtro (prueba del talón) y seguridad en la administración de fármacos.</li>
+      </ul>
+      <label class="check-complete"><input type="checkbox" onchange="updateProgress()" class="week-check"> Marcar Semana 3 como completada</label>
+    </div>
+    <div class="week-meta"><h4>📦 Recursos y Evidencias</h4>
+      <p><strong>Estrategia:</strong> Aprendizaje experiencial y simulación.</p>
+      <p><strong>Materiales:</strong> Historias clínicas simuladas, tarjetas de tamizaje y guías de entrevista.</p>
+      <p><strong>Entregable:</strong> Familiograma clínico interpretado y ejecución de taller comunitario.</p></div>
+  </div>
+
+  <div class="week-panel" id="week-3">
+    <div>
+      <h3>Semana 4: Bioética, Reflexión y Feria de Salud</h3>
+      <p style="margin:.75rem 0">Cierre reflexivo sobre dilemas bioéticos actuales y socialización de resultados ante la comunidad académica.</p>
+      <ul style="padding-left:1.25rem;display:flex;flex-direction:column;gap:.5rem">
+        <li><strong>Bioética y Genética:</strong> Confidencialidad de datos genéticos, consentimiento informado y edición génica (CRISPR-Cas9).</li>
+        <li><strong>Círculo de Reflexión Clínica:</strong> Análisis de aprendizajes, empatía hacia familias con enfermedades raras y compromisos profesionales.</li>
+        <li><strong>Socialización y Evaluación Sumativa:</strong> Presentación de casos clínicos y evaluación integral mediante rúbrica de 24 puntos.</li>
+      </ul>
+      <label class="check-complete"><input type="checkbox" onchange="updateProgress()" class="week-check"> Marcar Semana 4 como completada</label>
+    </div>
+    <div class="week-meta"><h4>📦 Recursos y Evidencias</h4>
+      <p><strong>Estrategia:</strong> Evaluación auténtica y aprendizaje reflexivo.</p>
+      <p><strong>Materiales:</strong> Diario de aprendizaje, rúbrica analítica y encuesta de satisfacción.</p>
+      <p><strong>Entregable:</strong> Portafolio final y presentación en feria de salud.</p></div>
+  </div>
+</section>
+
+<!-- ============ LABORATORIO 3D ============ -->
+<section class="block" id="laboratorio">
+  <div class="section-header">
+    <span class="section-tag">Exploración Molecular 3D & Gamificación</span>
+    <h2>Laboratorio Interactivo: Modelo 3D de la Doble Hélice de ADN</h2>
+    <p>Rota, acerca y toca las moléculas, nucleótidos y puentes de hidrógeno para inspeccionar su estructura bioquímica y su aplicación en Enfermería. En el teléfono, usa <strong>“Pantalla completa”</strong> para ver el visor ampliado.</p>
+  </div>
+
+  <div class="lab-wrapper">
+    <div class="lab-topbar">
+      <div>
+        <span class="lab-badge">🧊 VISOR MOLECULAR 3D INTERACTIVO</span>
+        <h3 style="margin-top:.4rem;font-size:1.12rem">Estructura de ADN-B: Esqueleto Azúcar-Fosfato, Bases y Puentes H</h3>
+      </div>
+      <div class="lab-controls">
+        <button class="ctrl-btn active" id="btnAutoRotate" onclick="toggleAutoRotate()">🔄 Auto-rotar</button>
+        <button class="ctrl-btn" id="btnHelicase" onclick="toggleHelicase()">✂️ Simular Helicasa</button>
+        <button class="ctrl-btn active" id="btnLabels" onclick="toggleLabels()">🏷️ Etiquetas 3D</button>
+        <button class="ctrl-btn" onclick="zoomCamera(-2.2)">➕ Acercar</button>
+        <button class="ctrl-btn" onclick="zoomCamera(2.2)">➖ Alejar</button>
+        <button class="ctrl-btn" onclick="resetCamera()">🎯 Centrar</button>
+        <button class="ctrl-btn" onclick="enterFullscreen()">⛶ Pantalla completa</button>
       </div>
     </div>
 
-    <div class="dna-card">
-      <h3>🎯 Vinculación con Objetivos de Desarrollo Sostenible</h3>
-      <ul class="ods-list">
-        <li><strong>ODS 3 · Salud y Bienestar:</strong> Prevención de enfermedades genéticas, tamizaje oportuno y farmacogenómica segura.</li>
-        <li><strong>ODS 4 · Educación de Calidad:</strong> Recursos multimodales (DUA), modelado 3D y aprendizaje activo sin barreras.</li>
-        <li><strong>ODS 12 · Prácticas Responsables:</strong> Uso ético de recursos diagnósticos y bioética en el cuidado humano.</li>
+    <div class="lab-3d-grid">
+      <div class="stage-container" id="stageContainer">
+        <canvas id="dnaCanvas"></canvas>
+        <div class="hotspot-layer" id="hotspotLayer"></div>
+
+        <!-- Botón ampliar -->
+        <button class="fs-open" id="btnFsOpen" onclick="enterFullscreen()" aria-label="Ampliar visor a pantalla completa">⛶ Pantalla completa</button>
+
+        <!-- Barra y botón salir (solo en pantalla completa) -->
+        <div class="fs-bar" id="fsBar">
+          <button class="ctrl-btn" onclick="toggleAutoRotate()">🔄</button>
+          <button class="ctrl-btn" onclick="toggleHelicase()">✂️ Helicasa</button>
+          <button class="ctrl-btn" onclick="toggleLabels()">🏷️</button>
+          <button class="ctrl-btn" onclick="zoomCamera(-2.2)">➕</button>
+          <button class="ctrl-btn" onclick="zoomCamera(2.2)">➖</button>
+          <button class="fs-exit" onclick="exitFullscreen()" aria-label="Salir de pantalla completa">✕ Salir</button>
+        </div>
+        <div class="fs-info" id="fsInfo"><b id="fsInfoTitle"></b><span id="fsInfoDesc"></span></div>
+
+        <div class="stage-hint">🖱️ Arrastra para rotar · 🔍 Rueda o pellizca para zoom · 👆 Toca las moléculas</div>
+      </div>
+
+      <div class="inspector-panel">
+        <div>
+          <small style="color:#b7c8de;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Selecciona una estructura o toca el 3D:</small>
+          <div class="legend-chips">
+            <button class="chip-btn active" data-part="fosfato" onclick="inspectPart('fosfato')"><span class="color-dot" style="background:#E0A100"></span>Fosfato (PO₄)</button>
+            <button class="chip-btn" data-part="desoxirribosa" onclick="inspectPart('desoxirribosa')"><span class="color-dot" style="background:#9CC3EA"></span>Desoxirribosa</button>
+            <button class="chip-btn" data-part="adenina" onclick="inspectPart('adenina')"><span class="color-dot" style="background:#F2B705"></span>Adenina (A)</button>
+            <button class="chip-btn" data-part="timina" onclick="inspectPart('timina')"><span class="color-dot" style="background:#E9EEF5"></span>Timina (T)</button>
+            <button class="chip-btn" data-part="guanina" onclick="inspectPart('guanina')"><span class="color-dot" style="background:#4C9AE6"></span>Guanina (G)</button>
+            <button class="chip-btn" data-part="citosina" onclick="inspectPart('citosina')"><span class="color-dot" style="background:#2E5FD0"></span>Citosina (C)</button>
+            <button class="chip-btn" data-part="puentes" onclick="inspectPart('puentes')"><span class="color-dot" style="background:#BFE0FF"></span>Puentes de H</button>
+          </div>
+          <div class="inspector-card">
+            <span class="inspector-tag" id="inspTag"></span>
+            <h4 id="inspTitle"></h4>
+            <p id="inspDesc"></p>
+            <div class="clinical-box" id="inspClinical"></div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,.06);padding:.85rem;border-radius:10px;font-size:.82rem;color:#b7c8de">
+          <strong>💡 Tip:</strong> Activa <em>“Simular Helicasa”</em> para ver cómo se separan las hebras antiparalelas (5'→3' y 3'→5') al romperse los puentes de hidrógeno.
+        </div>
+      </div>
+    </div>
+
+    <div class="builder-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+        <div>
+          <h4 style="color:var(--gold);font-size:1.05rem">🧪 Reto Práctico: Emparejamiento de Bases en la Hélice 3D</h4>
+          <small style="color:#b7c8de">Completa la hebra complementaria (<strong>A=T</strong> con 2 puentes H; <strong>C≡G</strong> con 3 puentes H) y observa cómo se actualiza el modelo 3D:</small>
+        </div>
+        <button class="btn btn-primary" onclick="checkDNA()">Verificar en Modelo 3D 🧬</button>
+      </div>
+      <div class="dna-strand" id="dnaStrand"></div>
+      <div class="lab-feedback" id="labFeedback"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="evaluacion">
+  <div class="section-header">
+    <span class="section-tag">Evaluación Auténtica (24 Puntos)</span>
+    <h2>Rúbrica Interactiva de Desempeño</h2>
+    <p>Haz clic en cada celda para simular tu autoevaluación o coevaluación (puntuación máxima: 24 puntos; meta de logro ≥ 80%).</p>
+  </div>
+  <div class="table-responsive">
+    <table id="rubricTable">
+      <thead><tr><th>Criterio</th><th>Excelente (4 pts)</th><th>Satisfactorio (3 pts)</th><th>En proceso (2 pts)</th><th>Inicial (1 pt)</th></tr></thead>
+      <tbody id="rubricBody"></tbody>
+    </table>
+  </div>
+  <div class="score-banner">
+    <div><strong>Puntuación Total Calculada:</strong> <span id="totalScore">0</span> / 24 puntos (<span id="percentScore">0</span>%)</div>
+    <div id="scoreStatus">Selecciona un nivel en cada fila para calcular tu resultado.</div>
+  </div>
+</section>
+
+<footer>
+  <div style="max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem">
+    <div>
+      <h4>Módulo: Explorando el ADN</h4>
+      <p>Una mirada a la genética desde Enfermería. Diseño instruccional basado en Aprendizaje-Servicio (ApS), Diseño Universal para el Aprendizaje (DUA) y evaluación auténtica.<br><br>Universidad Mesoamericana · Guatemala</p>
+    </div>
+    <div>
+      <h4>Referencias Base Recomendadas (APA)</h4>
+      <ul style="padding-left:1.1rem;font-size:.85rem;line-height:1.5">
+        <li>Alberts, B. et al. <em>Biología molecular de la célula</em>.</li>
+        <li>Nussbaum, R. L., McInnes, R. R., &amp; Willard, H. F. <em>Thompson &amp; Thompson. Genética en medicina</em>.</li>
+        <li>Organización Mundial de la Salud (OMS). <em>Genómica y salud mundial</em>.</li>
       </ul>
     </div>
-  </section>
-
-  <!-- FUNDAMENTACIÓN Y COMPETENCIAS -->
-  <section id="fundamentacion">
-    <div class="section-header">
-      <span class="section-tag">Marco Pedagógico y Clínico</span>
-      <h2>Objetivos y Competencias de Enfermería</h2>
-      <p><strong>Objetivo General:</strong> Comprender los fundamentos moleculares de la herencia y la expresión génica para aplicarlos en la valoración de enfermería, la educación preventiva y la consejería básica en salud comunitaria.</p>
-    </div>
-
-    <div class="cards-3">
-      <div class="card">
-        <div class="card-icon">🔬</div>
-        <h3>Pensamiento Crítico Clínico</h3>
-        <p>Diferenciar alteraciones cromosómicas y génicas, analizar árboles genealógicos familiares y relacionar mutaciones con respuestas farmacológicas en el paciente.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🎨</div>
-        <h3>Creatividad e Innovación (DUA)</h3>
-        <p>Diseñar infografías, modelos tridimensionales de ADN y guías educativas accesibles para explicar riesgos hereditarios de forma clara al paciente.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🤝</div>
-        <h3>Trabajo Colaborativo y Liderazgo</h3>
-        <p>Asumir roles en simulaciones clínicas, ejecutar jornadas de tamizaje y construir propuestas de educación en salud de forma interprofesional.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- RUTA DE APRENDIZAJE: 4 SEMANAS -->
-  <section id="ruta-aprendizaje">
-    <div class="section-header">
-      <span class="section-tag">Metodología de Aprendizaje-Servicio</span>
-      <h2>Planificación Modular en 4 Semanas</h2>
-      <p>Selecciona cada semana para explorar los contenidos de genética, las actividades prácticas y marcar tu avance.</p>
-    </div>
-
-    <div class="weeks-tabs">
-      <button class="tab-btn active" onclick="openWeek(0)">Semana 1: Exploración y Diagnóstico</button>
-      <button class="tab-btn" onclick="openWeek(1)">Semana 2: Investiga, Aprende y Diseña</button>
-      <button class="tab-btn" onclick="openWeek(2)">Semana 3: Actúa y Presta el Servicio</button>
-      <button class="tab-btn" onclick="openWeek(3)">Semana 4: Reflexiona y Evalúa</button>
-    </div>
-
-    <!-- SEMANA 1 -->
-    <div class="week-panel active" id="week-0">
-      <div>
-        <h3>Semana 1: El Código de la Vida en la Célula</h3>
-        <p style="margin: 0.75rem 0;">Identificación de presaberes sobre biología celular y exploración de la estructura química del ADN y ARN.</p>
-        <ul style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
-          <li><strong>Diagnóstico inicial:</strong> Cuestionario interactivo de presaberes y análisis de casos clínicos frecuentes en Guatemala.</li>
-          <li><strong>Arquitectura molecular:</strong> Nucleótidos, enlaces fosfodiéster, puentes de hidrógeno y empaquetamiento en cromosomas.</li>
-          <li><strong>Replicación del ADN:</strong> Enzimas clave (helicasa, ADN polimerasa, ligasa) y puntos de control del ciclo celular (relevancia en oncología).</li>
-        </ul>
-        <label class="check-complete">
-          <input type="checkbox" onchange="updateProgress()" class="week-check"> Marcar Semana 1 como completada
-        </label>
-      </div>
-      <div class="week-meta">
-        <h4>📦 Recursos y Evidencias</h4>
-        <p><strong>Estrategia:</strong> Aprendizaje visual 3D y gamificación.</p>
-        <p><strong>Materiales:</strong> Visor molecular 3D de doble hélice y guía diagnóstica.</p>
-        <p><strong>Entregable:</strong> Mapa conceptual de la replicación y diagnóstico grupal.</p>
-      </div>
-    </div>
-
-    <!-- SEMANA 2 -->
-    <div class="week-panel" id="week-1">
-      <div>
-        <h3>Semana 2: De Genes a Proteínas y Diseño Educativo</h3>
-        <p style="margin: 0.75rem 0;">Comprensión del dogma central de la biología molecular y creación de herramientas educativas para pacientes.</p>
-        <ul style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
-          <li><strong>Transcripción y Traducción:</strong> Del gen al ARNm y síntesis proteica en ribosomas (uso de la rueda del código genético).</li>
-          <li><strong>Tipos de Mutaciones:</strong> Silenciosas, sin sentido, de cambio de sentido y de marco de lectura (ejemplo clínico: anemia falciforme y fibrosis quística).</li>
-          <li><strong>Diseño Colaborativo (DUA):</strong> Elaboración de infografías y láminas impresas adaptadas a distintos niveles de alfabetización en salud.</li>
-        </ul>
-        <label class="check-complete">
-          <input type="checkbox" onchange="updateProgress()" class="week-check"> Marcar Semana 2 como completada
-        </label>
-      </div>
-      <div class="week-meta">
-        <h4>📦 Recursos y Evidencias</h4>
-        <p><strong>Estrategia:</strong> Aprendizaje colaborativo y DUA.</p>
-        <p><strong>Materiales:</strong> Tabla de codones, plantillas de infografías clínicas y rúbrica de diseño.</p>
-        <p><strong>Entregable:</strong> Kit visual educativo para consejería de enfermería.</p>
-      </div>
-    </div>
-
-    <!-- SEMANA 3 -->
-    <div class="week-panel" id="week-2">
-      <div>
-        <h3>Semana 3: Genética Clínica y Rol de Enfermería</h3>
-        <p style="margin: 0.75rem 0;">Aplicación práctica de los conocimientos genéticos en escenarios de atención primaria y hospitalaria.</p>
-        <ul style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
-          <li><strong>Patrones de Herencia Mendeliana y No Mendeliana:</strong> Autosómica dominante, recesiva, ligada al cromosoma X y herencia mitocondrial.</li>
-          <li><strong>Construcción de Familiogramas:</strong> Simbología estandarizada en enfermería para detectar riesgos hereditarios en 3 generaciones.</li>
-          <li><strong>Tamizaje Neonatal y Farmacogenómica:</strong> Toma adecuada de muestra en papel filtro (prueba del talón) y seguridad en la administración de fármacos.</li>
-        </ul>
-        <label class="check-complete">
-          <input type="checkbox" onchange="updateProgress()" class="week-check"> Marcar Semana 3 como completada
-        </label>
-      </div>
-      <div class="week-meta">
-        <h4>📦 Recursos y Evidencias</h4>
-        <p><strong>Estrategia:</strong> Aprendizaje experiencial y simulación.</p>
-        <p><strong>Materiales:</strong> Historias clínicas simuladas, tarjetas de tamizaje y guías de entrevista.</p>
-        <p><strong>Entregable:</strong> Familiograma clínico interpretado y ejecución de taller comunitario.</p>
-      </div>
-    </div>
-
-    <!-- SEMANA 4 -->
-    <div class="week-panel" id="week-3">
-      <div>
-        <h3>Semana 4: Bioética, Reflexión y Feria de Salud</h3>
-        <p style="margin: 0.75rem 0;">Cierre reflexivo sobre dilemas bioéticos actuales y socialización de resultados ante la comunidad académica.</p>
-        <ul style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
-          <li><strong>Bioética y Genética:</strong> Confidencialidad de datos genéticos, consentimiento informado y edición génica (CRISPR-Cas9).</li>
-          <li><strong>Círculo de Reflexión Clínica:</strong> Análisis de aprendizajes, empatía hacia familias con enfermedades raras y compromisos profesionales.</li>
-          <li><strong>Socialización y Evaluación Sumativa:</strong> Presentación de casos clínicos y evaluación integral mediante rúbrica de 24 puntos.</li>
-        </ul>
-        <label class="check-complete">
-          <input type="checkbox" onchange="updateProgress()" class="week-check"> Marcar Semana 4 como completada
-        </label>
-      </div>
-      <div class="week-meta">
-        <h4>📦 Recursos y Evidencias</h4>
-        <p><strong>Estrategia:</strong> Evaluación auténtica y aprendizaje reflexivo.</p>
-        <p><strong>Materiales:</strong> Diario de aprendizaje, rúbrica analítica y encuesta de satisfacción.</p>
-        <p><strong>Entregable:</strong> Portafolio final y presentación en feria de salud.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- LABORATORIO INTERACTIVO 3D (ESTILO ASSEMBLR EDU) -->
-  <section id="laboratorio">
-    <div class="section-header">
-      <span class="section-tag">Exploración Molecular 3D & Gamificación</span>
-      <h2>Laboratorio Interactivo: Modelo 3D de la Doble Hélice de ADN</h2>
-      <p>Rota, acerca y haz clic sobre las moléculas, nucleótidos y puentes de hidrógeno del modelo tridimensional para inspeccionar su estructura bioquímica y su aplicación en Enfermería.</p>
-    </div>
-
-    <div class="lab-wrapper">
-      <!-- BARRA SUPERIOR DE CONTROLES 3D -->
-      <div class="lab-topbar">
-        <div>
-          <span class="assemblr-badge">🧊 VISOR MOLECULAR 3D INTERACTIVO</span>
-          <h3 style="margin-top: 0.4rem; font-size: 1.15rem; color: #f8fafc;">Estructura de ADN-B: Esqueleto Azúcar-Fosfato, Bases y Puentes H</h3>
-        </div>
-        <div class="lab-controls">
-          <button class="ctrl-btn active" id="btnAutoRotate" onclick="toggleAutoRotate()">🔄 Auto-rotar</button>
-          <button class="ctrl-btn" id="btnHelicase" onclick="toggleHelicase()">✂️ Simular Helicasa (Abrir Puentes)</button>
-          <button class="ctrl-btn active" id="btnLabels" onclick="toggleLabels()">🏷️ Etiquetas 3D</button>
-          <button class="ctrl-btn" onclick="zoomCamera(-2.2)">➕ Acercar</button>
-          <button class="ctrl-btn" onclick="zoomCamera(2.2)">➖ Alejar</button>
-          <button class="ctrl-btn" onclick="resetCamera()">🎯 Centrar</button>
-        </div>
-      </div>
-
-      <!-- ESCENARIO 3D + INSPECTOR MOLECULAR -->
-      <div class="lab-3d-grid">
-        <!-- LIENZO WEBGL 3D -->
-        <div class="stage-container" id="stageContainer">
-          <canvas id="dnaCanvas"></canvas>
-          <div class="hotspot-layer" id="hotspotLayer"></div>
-          <div class="stage-hint">🖱️ Arrastra para rotar 360° · 🔍 Rueda para zoom · 👆 Clic en moléculas para inspeccionar</div>
-        </div>
-
-        <!-- PANEL INSPECTOR ESTILO ASSEMBLR EDU -->
-        <div class="inspector-panel">
-          <div>
-            <small style="color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Selecciona una estructura o haz clic en el 3D:</small>
-            <div class="legend-chips" style="margin-top: 0.55rem;">
-              <button class="chip-btn active" data-part="fosfato" onclick="inspectPart('fosfato')"><span class="color-dot" style="background:#f97316;"></span>Fosfato (PO₄)</button>
-              <button class="chip-btn" data-part="desoxirribosa" onclick="inspectPart('desoxirribosa')"><span class="color-dot" style="background:#06b6d4;"></span>Desoxirribosa</button>
-              <button class="chip-btn" data-part="adenina" onclick="inspectPart('adenina')"><span class="color-dot" style="background:#10b981;"></span>Adenina (A)</button>
-              <button class="chip-btn" data-part="timina" onclick="inspectPart('timina')"><span class="color-dot" style="background:#ef4444;"></span>Timina (T)</button>
-              <button class="chip-btn" data-part="guanina" onclick="inspectPart('guanina')"><span class="color-dot" style="background:#3b82f6;"></span>Guanina (G)</button>
-              <button class="chip-btn" data-part="citosina" onclick="inspectPart('citosina')"><span class="color-dot" style="background:#eab308;"></span>Citosina (C)</button>
-              <button class="chip-btn" data-part="puentes" onclick="inspectPart('puentes')"><span class="color-dot" style="background:#e2e8f0;"></span>Puentes de H</button>
-            </div>
-
-            <div class="inspector-card" id="inspectorCard">
-              <span class="inspector-tag" id="inspTag">Esqueleto Estructural · Enlace Fosfodiéster</span>
-              <h4 id="inspTitle">Grupo Fosfato (PO₄³⁻)</h4>
-              <p id="inspDesc">Conecta el carbono 3' de una desoxirribosa con el carbono 5' del siguiente nucleótido mediante enlaces fosfodiéster covalentes, otorgando carga negativa al ADN.</p>
-              <div class="clinical-box" id="inspClinical">
-                <strong>🩺 Relevancia en Enfermería:</strong> La carga negativa del fosfato permite técnicas diagnósticas como la electroforesis genética y es clave en la unión de histonas y fármacos intercalantes usados en quimioterapia.
-              </div>
-            </div>
-          </div>
-
-          <div style="background: rgba(255,255,255,0.04); padding: 0.85rem; border-radius: 10px; font-size: 0.82rem; color: #94a3b8;">
-            <strong>💡 Tip de Exploración:</strong> Activa <em>"Simular Helicasa"</em> para observar cómo se separan ambas hebras antiparalelas (5'→3' y 3'→5') al romperse los puentes de hidrógeno.
-          </div>
-        </div>
-      </div>
-
-      <!-- RETO DE REPLICACIÓN SINCRONIZADO EN TIEMPO REAL CON EL MODELO 3D -->
-      <div class="builder-section">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-          <div>
-            <h4 style="color: #38bdf8; font-size: 1.05rem;">🧪 Reto Práctico: Emparejamiento de Bases en la Hélice 3D</h4>
-            <small style="color: #94a3b8;">Completa la hebra complementaria (<strong>A=T</strong> con 2 puentes H; <strong>C≡G</strong> con 3 puentes H) y observa cómo se actualiza el modelo 3D:</small>
-          </div>
-          <button class="btn btn-primary" onclick="checkDNA()">Verificar en Modelo 3D 🧬</button>
-        </div>
-
-        <div class="dna-strand" id="dnaStrand">
-          <!-- Generado dinámicamente por JS -->
-        </div>
-
-        <div class="lab-feedback" id="labFeedback"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SISTEMA DE EVALUACIÓN Y RÚBRICA INTERACTIVA -->
-  <section id="evaluacion">
-    <div class="section-header">
-      <span class="section-tag">Evaluación Auténtica (24 Puntos)</span>
-      <h2>Rúbrica Interactiva de Desempeño</h2>
-      <p>Haz clic en cada celda para simular tu autoevaluación o coevaluación según los criterios del proyecto (Puntuación máxima: 24 puntos; meta de logro ≥ 80%).</p>
-    </div>
-
-    <div class="table-responsive">
-      <table id="rubricTable">
-        <thead>
-          <tr>
-            <th>Criterio</th>
-            <th>Excelente (4 pts)</th>
-            <th>Satisfactorio (3 pts)</th>
-            <th>En proceso (2 pts)</th>
-            <th>Inicial (1 pt)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr data-row="0">
-            <td><strong>1. Diagnóstico Clínico</strong></td>
-            <td class="rubric-cell" onclick="selectScore(0, 4, this)">Identifica factores de riesgo genético mediante familiograma e información pertinente.</td>
-            <td class="rubric-cell" onclick="selectScore(0, 3, this)">Identifica los principales factores hereditarios del caso.</td>
-            <td class="rubric-cell" onclick="selectScore(0, 2, this)">Identifica algunos antecedentes sin integrarlos.</td>
-            <td class="rubric-cell" onclick="selectScore(0, 1, this)">No logra identificar riesgos genéticos.</td>
-          </tr>
-          <tr data-row="1">
-            <td><strong>2. Diseño del Material (DUA)</strong></td>
-            <td class="rubric-cell" onclick="selectScore(1, 4, this)">Diseña recursos visuales creativos, accesibles y científicamente fundamentados.</td>
-            <td class="rubric-cell" onclick="selectScore(1, 3, this)">Diseña materiales educativos adecuados para el paciente.</td>
-            <td class="rubric-cell" onclick="selectScore(1, 2, this)">Los materiales requieren ajustes de claridad científica.</td>
-            <td class="rubric-cell" onclick="selectScore(1, 1, this)">El diseño es poco pertinente para el público.</td>
-          </tr>
-          <tr data-row="2">
-            <td><strong>3. Ejecución y Consejería</strong></td>
-            <td class="rubric-cell" onclick="selectScore(2, 4, this)">Desarrolla la educación/simulación según lo planificado con empatía y precisión.</td>
-            <td class="rubric-cell" onclick="selectScore(2, 3, this)">Ejecuta la mayoría de las intervenciones clínicas.</td>
-            <td class="rubric-cell" onclick="selectScore(2, 2, this)">Ejecuta parcialmente la intervención educativa.</td>
-            <td class="rubric-cell" onclick="selectScore(2, 1, this)">No logra desarrollar la intervención.</td>
-          </tr>
-          <tr data-row="3">
-            <td><strong>4. Trabajo Colaborativo</strong></td>
-            <td class="rubric-cell" onclick="selectScore(3, 4, this)">Demuestra liderazgo, comunicación asertiva y apoyo al equipo de salud.</td>
-            <td class="rubric-cell" onclick="selectScore(3, 3, this)">Colabora de manera responsable en su rol asignado.</td>
-            <td class="rubric-cell" onclick="selectScore(3, 2, this)">Participa de forma irregular en el equipo.</td>
-            <td class="rubric-cell" onclick="selectScore(3, 1, this)">Muestra poca participación y compromiso.</td>
-          </tr>
-          <tr data-row="4">
-            <td><strong>5. Reflexión Bioética</strong></td>
-            <td class="rubric-cell" onclick="selectScore(4, 4, this)">Analiza resultados, dilemas éticos y propone mejoras fundamentadas.</td>
-            <td class="rubric-cell" onclick="selectScore(4, 3, this)">Reconoce logros y dificultades del proceso.</td>
-            <td class="rubric-cell" onclick="selectScore(4, 2, this)">Presenta una reflexión superficial.</td>
-            <td class="rubric-cell" onclick="selectScore(4, 1, this)">No realiza una reflexión significativa.</td>
-          </tr>
-          <tr data-row="5">
-            <td><strong>6. Impacto Educativo</strong></td>
-            <td class="rubric-cell" onclick="selectScore(5, 4, this)">Genera recursos útiles y evidencias claras de comprensión en los participantes.</td>
-            <td class="rubric-cell" onclick="selectScore(5, 3, this)">Cumple el propósito educativo del servicio.</td>
-            <td class="rubric-cell" onclick="selectScore(5, 2, this)">Alcanza parcialmente el propósito educativo.</td>
-            <td class="rubric-cell" onclick="selectScore(5, 1, this)">No presenta evidencias suficientes.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="score-banner">
-      <div>
-        <strong>Puntuación Total Calculada:</strong> <span id="totalScore">0</span> / 24 puntos (<span id="percentScore">0</span>%)
-      </div>
-      <div id="scoreStatus">Selecciona un nivel en cada fila para calcular tu resultado.</div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <div style="max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem;">
-      <div>
-        <h4>Módulo: Explorando el ADN</h4>
-        <p>Una mirada a la genética desde Enfermería. Diseño instruccional basado en Aprendizaje-Servicio (ApS), Diseño Universal para el Aprendizaje (DUA) y evaluación auténtica.</p>
-      </div>
-      <div>
-        <h4>Referencias Base Recomendadas (APA)</h4>
-        <ul style="padding-left: 1.1rem; font-size: 0.85rem; line-height: 1.5;">
-          <li>Alberts, B. et al. <em>Biología molecular de la célula</em>.</li>
-          <li>Nussbaum, R. L., McInnes, R. R., & Willard, H. F. <em>Thompson & Thompson. Genética en medicina</em>.</li>
-          <li>Organización Mundial de la Salud (OMS). <em>Genómica y salud mundial</em>.</li>
-        </ul>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    // =========================================================
-    // 1. NAVEGACIÓN POR TABS DE SEMANAS Y PROGRESO
-    // =========================================================
-    function openWeek(index) {
-      const panels = document.querySelectorAll('.week-panel');
-      const buttons = document.querySelectorAll('.tab-btn');
-      panels.forEach((p, i) => {
-        p.classList.toggle('active', i === index);
-        buttons[i].classList.toggle('active', i === index);
-      });
-    }
-
-    function updateProgress() {
-      const checks = document.querySelectorAll('.week-check');
-      const completed = Array.from(checks).filter(c => c.checked).length;
-      const percent = Math.round((completed / checks.length) * 100);
-      document.getElementById('progressDisplay').textContent = `Progreso: ${percent}% (${completed}/4 semanas)`;
-    }
-
-    // =========================================================
-    // 2. DATOS MOLECULARES Y CLÍNICOS (INSPECTOR ASSEMBLR EDU)
-    // =========================================================
-    const molecularInfo = {
-      fosfato: {
-        tag: "Esqueleto Estructural · Enlace Fosfodiéster",
-        title: "Grupo Fosfato (PO₄³⁻)",
-        desc: "Conecta el carbono 3' de una desoxirribosa con el carbono 5' del siguiente nucleótido mediante enlaces fosfodiéster covalentes, otorgando carga negativa al ADN.",
-        clinical: "<strong>🩺 Relevancia en Enfermería:</strong> La carga negativa del fosfato permite técnicas diagnósticas como la electroforesis genética y es clave en la unión de histonas y fármacos intercalantes usados en quimioterapia."
-      },
-      desoxirribosa: {
-        tag: "Esqueleto Estructural · Pentosa (C₅H₁₀O₄)",
-        title: "Azúcar Desoxirribosa",
-        desc: "Monosacárido de 5 carbonos que carece de un grupo hidroxilo (-OH) en el carbono 2', lo que hace al ADN químicamente más estable que el ARN.",
-        clinical: "<strong>🩺 Relevancia en Enfermería:</strong> Los análogos de nucleósidos (como la zidovudina o aciclovir) imitan esta estructura sin grupo 3'-OH para detener la replicación viral en pacientes con VIH o herpes."
-      },
-      adenina: {
-        tag: "Base Nitrogenada · Purina (Doble Anillo)",
-        title: "Adenina (A)",
-        desc: "Base púrica bicíclica que se empareja exclusivamente con la Timina (T) en el ADN mediante 2 puentes de hidrógeno.",
-        clinical: "<strong>🩺 Relevancia en Enfermería:</strong> Además de codificar información genética, es componente esencial del ATP energético celular. Su sustitución por Timina en el gen HBB causa la anemia falciforme."
-      },
-      timina: {
-        tag: "Base Nitrogenada · Pirimidina (Anillo Simple)",
-        title: "Timina (T)",
-        desc: "Base pirimidínica exclusiva del ADN (en el ARN es reemplazada por Uracilo). Forma 2 puentes de hidrógeno con la Adenina.",
-        clinical: "<strong>🩺 Relevancia en Enfermería:</strong> La radiación ultravioleta (UV) provoca dímeros de timina adyacentes; si no se reparan, generan mutaciones asociadas al melanoma cutáneo (educación preventiva solar)."
-      },
-      guanina: {
-        tag: "Base Nitrogenada · Purina (Doble Anillo)",
-        title: "Guanina (G)",
-        desc: "Base púrica bicíclica que se une a la Citosina (C) mediante 3 puentes de hidrógeno, aportando mayor estabilidad térmica a la doble hélice.",
-        clinical: "<strong>🩺 Relevancia en Enfermería:</strong> Las regiones ricas en G-C (islas CpG) regulan el encendido y apagado de genes (epigenética), fundamentales en el desarrollo embrionario y la oncogénesis."
-      },
-      citosina: {
-        tag: "Base Nitrogenada · Pirimidina (Anillo Simple)",
-        title: "Citosina (C)",
-        desc: "Base pirimidínica que establece 3 puentes de hidrógeno con la Guanina. Es susceptible a metilación enzimática.",
-        clinical: "<strong>🩺 Relevancia en Enfermería:</strong> Fármacos antineoplásicos como la citarabina son análogos de citosina empleados en el tratamiento de leucemias agudas, requiriendo vigilancia estricta de mielosupresión."
-      },
-      puentes: {
-        tag: "Interacción No Covalente · Estabilidad",
-        title: "Puentes de Hidrógeno (A=T y C≡G)",
-        desc: "Atracciones electrostáticas débiles individuales, pero muy estables en conjunto: 2 puentes entre Adenina-Timina y 3 puentes entre Citosina-Guanina.",
-        clinical: "<strong>🩺 Relevancia en Enfermería:</strong> Permiten que la enzima Helicasa abra la doble hélice sin romper los enlaces covalentes del esqueleto durante la replicación celular y la transcripción."
-      }
-    };
-
-    const baseColors = {
-      A: 0x10b981, // Verde esmeralda
-      T: 0xef4444, // Rojo coral
-      G: 0x3b82f6, // Azul
-      C: 0xeab308  // Amarillo dorado
-    };
-
-    const baseKeyMap = { A: 'adenina', T: 'timina', G: 'guanina', C: 'citosina' };
-
-    function inspectPart(partKey) {
-      const info = molecularInfo[partKey];
-      if (!info) return;
-
-      document.getElementById('inspTag').textContent = info.tag;
-      document.getElementById('inspTitle').textContent = info.title;
-      document.getElementById('inspDesc').textContent = info.desc;
-      document.getElementById('inspClinical').innerHTML = info.clinical;
-
-      document.querySelectorAll('.chip-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.part === partKey);
-      });
-    }
-
-    // =========================================================
-    // 3. MOTOR 3D INTERACTIVO DE DOBLE HÉLICE (THREE.JS)
-    // =========================================================
-    const templateSequence = ['T', 'A', 'C', 'G', 'A', 'A', 'T', 'C', 'G'];
-    const complementMap = { A: 'T', T: 'A', C: 'G', G: 'C' };
-    let currentComplement = ['A', 'T', 'G', 'C', 'T', 'T', 'A', 'G', 'C'];
-
-    let autoRotate = true;
-    let helicaseOpen = false;
-    let showLabels = true;
-    let currentHelicaseOffset = 0;
-
-    // Variables de escena Three.js
-    let scene, camera, renderer, helixGroup, gridHelper;
-    let pairNodes = [];
-    let interactiveMeshes = [];
-    let hotspotAnchors = [];
-
-    const stageContainer = document.getElementById('stageContainer');
-    const canvas = document.getElementById('dnaCanvas');
-    const hotspotLayer = document.getElementById('hotspotLayer');
-
-    function init3D() {
-      if (typeof THREE === 'undefined') {
-        stageContainer.innerHTML = '<div style="padding:2rem;color:#fca5a5;">No se pudo cargar el motor 3D. Verifica tu conexión a internet.</div>';
-        return;
-      }
-
-      scene = new THREE.Scene();
-
-      const width = stageContainer.clientWidth;
-      const height = stageContainer.clientHeight;
-      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-      camera.position.set(0, 0.5, 16.5);
-
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-      renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-      // Iluminación de estudio clínico
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
-      scene.add(ambientLight);
-
-      const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.95);
-      dirLight1.position.set(10, 15, 12);
-      scene.add(dirLight1);
-
-      const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.45);
-      dirLight2.position.set(-10, -8, -10);
-      scene.add(dirLight2);
-
-      // Plataforma de referencia estilo Assemblr EDU
-      gridHelper = new THREE.GridHelper(14, 14, 0x00a896, 0x1e293b);
-      gridHelper.position.y = -6.2;
-      scene.add(gridHelper);
-
-      helixGroup = new THREE.Group();
-      scene.add(helixGroup);
-
-      buildDNAHelix();
-      setupPointerControls();
-      animate();
-
-      window.addEventListener('resize', onWindowResize);
-    }
-
-    function buildDNAHelix() {
-      // Limpiar grupo si se reconstruye
-      while (helixGroup.children.length > 0) {
-        helixGroup.remove(helixGroup.children[0]);
-      }
-      pairNodes = [];
-      interactiveMeshes = [];
-      hotspotAnchors = [];
-      hotspotLayer.innerHTML = '';
-
-      const numPairs = templateSequence.length;
-      const verticalStep = 1.18;
-      const twistStep = 0.62; // ~35.5° por peldaño
-
-      // Geometrías reutilizables
-      const phosphateGeo = new THREE.SphereGeometry(0.32, 20, 20);
-      const sugarGeo = new THREE.DodecahedronGeometry(0.36, 0);
-      const backboneBondGeo = new THREE.CylinderGeometry(0.09, 0.09, 1, 12);
-      const baseGeo = new THREE.CylinderGeometry(0.18, 0.18, 1, 16);
-      baseGeo.rotateZ(Math.PI / 2); // Orientar horizontalmente sobre el eje X local
-      const hBondGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.24, 10);
-      hBondGeo.rotateZ(Math.PI / 2);
-
-      const phosphateMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.3, metalness: 0.2 });
-      const sugarMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.35, metalness: 0.15 });
-      const backboneBondMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5 });
-
-      for (let i = 0; i < numPairs; i++) {
-        const y = (i - (numPairs - 1) / 2) * verticalStep;
-        const angle = i * twistStep;
-
-        const pairContainer = new THREE.Group();
-        pairContainer.position.y = y;
-        pairContainer.rotation.y = angle;
-        helixGroup.add(pairContainer);
-
-        const strand1 = new THREE.Group();
-        const strand2 = new THREE.Group();
-        pairContainer.add(strand1);
-        pairContainer.add(strand2);
-
-        const base1Type = templateSequence[i];
-        const base2Type = currentComplement[i] || '?';
-        const isValidPair = complementMap[base1Type] === base2Type;
-
-        // --- HEBRA 1 (Izquierda en ángulo 0) ---
-        const sugar1 = new THREE.Mesh(sugarGeo, sugarMat);
-        sugar1.userData = { partKey: 'desoxirribosa' };
-        strand1.add(sugar1);
-        interactiveMeshes.push(sugar1);
-
-        const phos1 = new THREE.Mesh(phosphateGeo, phosphateMat);
-        phos1.position.set(0.15, verticalStep * 0.5, 0.35);
-        phos1.userData = { partKey: 'fosfato' };
-        strand1.add(phos1);
-        interactiveMeshes.push(phos1);
-
-        // Enlace entre azúcar y fosfato
-        const link1 = new THREE.Mesh(backboneBondGeo, backboneBondMat);
-        link1.position.set(0.075, verticalStep * 0.25, 0.175);
-        link1.scale.y = 0.65;
-        link1.rotation.z = -0.25;
-        link1.rotation.x = 0.45;
-        strand1.add(link1);
-
-        // Base 1 (Purina más larga que Pirimidina)
-        const isPurine1 = (base1Type === 'A' || base1Type === 'G');
-        const base1Len = isPurine1 ? 1.35 : 0.95;
-        const base1Mat = new THREE.MeshStandardMaterial({ color: baseColors[base1Type], roughness: 0.3 });
-        const base1Mesh = new THREE.Mesh(baseGeo, base1Mat);
-        base1Mesh.scale.x = base1Len;
-        base1Mesh.position.x = base1Len * 0.5 + 0.2;
-        base1Mesh.userData = { partKey: baseKeyMap[base1Type] };
-        strand1.add(base1Mesh);
-        interactiveMeshes.push(base1Mesh);
-
-        // --- HEBRA 2 (Derecha, antiparalela) ---
-        const sugar2 = new THREE.Mesh(sugarGeo, sugarMat);
-        sugar2.userData = { partKey: 'desoxirribosa' };
-        strand2.add(sugar2);
-        interactiveMeshes.push(sugar2);
-
-        const phos2 = new THREE.Mesh(phosphateGeo, phosphateMat);
-        phos2.position.set(-0.15, -verticalStep * 0.5, -0.35);
-        phos2.userData = { partKey: 'fosfato' };
-        strand2.add(phos2);
-        interactiveMeshes.push(phos2);
-
-        const link2 = new THREE.Mesh(backboneBondGeo, backboneBondMat);
-        link2.position.set(-0.075, -verticalStep * 0.25, -0.175);
-        link2.scale.y = 0.65;
-        link2.rotation.z = -0.25;
-        link2.rotation.x = 0.45;
-        strand2.add(link2);
-
-        // Base 2
-        const isPurine2 = (base2Type === 'A' || base2Type === 'G');
-        const base2Len = base2Type === '?' ? 0.5 : (isPurine2 ? 1.35 : 0.95);
-        const base2Color = baseColors[base2Type] || 0x475569;
-        const base2Mat = new THREE.MeshStandardMaterial({
-          color: isValidPair ? base2Color : 0xff0055,
-          emissive: isValidPair ? 0x000000 : 0x550011,
-          roughness: 0.3
-        });
-        const base2Mesh = new THREE.Mesh(baseGeo, base2Mat);
-        base2Mesh.scale.x = base2Len;
-        base2Mesh.position.x = -(base2Len * 0.5 + 0.2);
-        if (baseKeyMap[base2Type]) {
-          base2Mesh.userData = { partKey: baseKeyMap[base2Type] };
-          interactiveMeshes.push(base2Mesh);
-        }
-        strand2.add(base2Mesh);
-
-        // --- PUENTES DE HIDRÓGENO EN EL CENTRO ---
-        const hBondGroup = new THREE.Group();
-        pairContainer.add(hBondGroup);
-
-        if (isValidPair) {
-          const numHBonds = (base1Type === 'G' || base1Type === 'C') ? 3 : 2;
-          const hBondMat = new THREE.MeshStandardMaterial({
-            color: 0xe0f2fe,
-            emissive: 0x38bdf8,
-            emissiveIntensity: 0.45
-          });
-
-          for (let b = 0; b < numHBonds; b++) {
-            const zOffset = (b - (numHBonds - 1) / 2) * 0.22;
-            // Dos segmentos punteados por cada puente de hidrógeno
-            const seg1 = new THREE.Mesh(hBondGeo, hBondMat);
-            seg1.position.set(-0.18, 0, zOffset);
-            seg1.userData = { partKey: 'puentes' };
-            const seg2 = new THREE.Mesh(hBondGeo, hBondMat);
-            seg2.position.set(0.18, 0, zOffset);
-            seg2.userData = { partKey: 'puentes' };
-
-            hBondGroup.add(seg1, seg2);
-            interactiveMeshes.push(seg1, seg2);
-          }
-        }
-
-        pairNodes.push({ strand1, strand2, hBondGroup, isValidPair });
-
-        // Registrar puntos de anclaje para etiquetas flotantes 3D (Hotspots estilo Assemblr EDU)
-        if (i === 1) createHotspot(phos1, 'Fosfato (PO₄)', '#f97316', 'fosfato');
-        if (i === 3) createHotspot(sugar1, 'Desoxirribosa', '#06b6d4', 'desoxirribosa');
-        if (i === 4) createHotspot(base1Mesh, 'Adenina (A)', '#10b981', 'adenina');
-        if (i === 5) createHotspot(hBondGroup, 'Puentes de H', '#38bdf8', 'puentes');
-        if (i === 7) createHotspot(base1Mesh, 'Citosina (C)', '#eab308', 'citosina');
+  </div>
+</footer>
+
+<script>
+/* ===== 1. TABS Y PROGRESO ===== */
+function openWeek(i){
+  const p=document.querySelectorAll('.week-panel'),b=document.querySelectorAll('.tab-btn');
+  p.forEach((el,k)=>{el.classList.toggle('active',k===i);b[k].classList.toggle('active',k===i)});
+}
+function updateProgress(){
+  const c=document.querySelectorAll('.week-check'),n=Array.from(c).filter(x=>x.checked).length;
+  document.getElementById('progressDisplay').textContent=`Progreso: ${Math.round(n/c.length*100)}% (${n}/4 semanas)`;
+}
+
+/* ===== 2. DATOS MOLECULARES ===== */
+const molecularInfo={
+  fosfato:{tag:"Esqueleto Estructural · Enlace Fosfodiéster",title:"Grupo Fosfato (PO₄³⁻)",
+    desc:"Conecta el carbono 3' de una desoxirribosa con el carbono 5' del siguiente nucleótido mediante enlaces fosfodiéster covalentes, otorgando carga negativa al ADN.",
+    clinical:"<strong>🩺 Relevancia en Enfermería:</strong> La carga negativa del fosfato permite técnicas diagnósticas como la electroforesis genética y es clave en la unión de histonas y fármacos intercalantes usados en quimioterapia."},
+  desoxirribosa:{tag:"Esqueleto Estructural · Pentosa (C₅H₁₀O₄)",title:"Azúcar Desoxirribosa",
+    desc:"Monosacárido de 5 carbonos que carece de un grupo hidroxilo (-OH) en el carbono 2', lo que hace al ADN químicamente más estable que el ARN.",
+    clinical:"<strong>🩺 Relevancia en Enfermería:</strong> Los análogos de nucleósidos (como la zidovudina o aciclovir) imitan esta estructura sin grupo 3'-OH para detener la replicación viral en pacientes con VIH o herpes."},
+  adenina:{tag:"Base Nitrogenada · Purina (Doble Anillo)",title:"Adenina (A)",
+    desc:"Base púrica bicíclica que se empareja exclusivamente con la Timina (T) en el ADN mediante 2 puentes de hidrógeno.",
+    clinical:"<strong>🩺 Relevancia en Enfermería:</strong> Además de codificar información genética, es componente esencial del ATP energético celular. En la anemia falciforme, una mutación en el gen HBB cambia una adenina por timina."},
+  timina:{tag:"Base Nitrogenada · Pirimidina (Anillo Simple)",title:"Timina (T)",
+    desc:"Base pirimidínica exclusiva del ADN (en el ARN es reemplazada por Uracilo). Forma 2 puentes de hidrógeno con la Adenina.",
+    clinical:"<strong>🩺 Relevancia en Enfermería:</strong> La radiación ultravioleta (UV) provoca dímeros de timina adyacentes; si no se reparan, generan mutaciones asociadas al melanoma cutáneo (educación preventiva solar)."},
+  guanina:{tag:"Base Nitrogenada · Purina (Doble Anillo)",title:"Guanina (G)",
+    desc:"Base púrica bicíclica que se une a la Citosina (C) mediante 3 puentes de hidrógeno, aportando mayor estabilidad térmica a la doble hélice.",
+    clinical:"<strong>🩺 Relevancia en Enfermería:</strong> Las regiones ricas en G-C (islas CpG) regulan el encendido y apagado de genes (epigenética), fundamentales en el desarrollo embrionario y la oncogénesis."},
+  citosina:{tag:"Base Nitrogenada · Pirimidina (Anillo Simple)",title:"Citosina (C)",
+    desc:"Base pirimidínica que establece 3 puentes de hidrógeno con la Guanina. Es susceptible a metilación enzimática.",
+    clinical:"<strong>🩺 Relevancia en Enfermería:</strong> Fármacos antineoplásicos como la citarabina son análogos de citosina empleados en el tratamiento de leucemias agudas, requiriendo vigilancia estricta de mielosupresión."},
+  puentes:{tag:"Interacción No Covalente · Estabilidad",title:"Puentes de Hidrógeno (A=T y C≡G)",
+    desc:"Atracciones electrostáticas débiles individuales, pero muy estables en conjunto: 2 puentes entre Adenina-Timina y 3 puentes entre Citosina-Guanina.",
+    clinical:"<strong>🩺 Relevancia en Enfermería:</strong> Permiten que la enzima Helicasa abra la doble hélice sin romper los enlaces covalentes del esqueleto durante la replicación celular y la transcripción."}
+};
+/* Colores 3D en la paleta UMES (azules, dorado, blanco) */
+const baseColors={A:0xF2B705,T:0xE9EEF5,G:0x4C9AE6,C:0x2E5FD0};
+const baseKeyMap={A:'adenina',T:'timina',G:'guanina',C:'citosina'};
+
+function inspectPart(k){
+  const i=molecularInfo[k]; if(!i)return;
+  document.getElementById('inspTag').textContent=i.tag;
+  document.getElementById('inspTitle').textContent=i.title;
+  document.getElementById('inspDesc').textContent=i.desc;
+  document.getElementById('inspClinical').innerHTML=i.clinical;
+  document.getElementById('fsInfoTitle').textContent=i.title;
+  document.getElementById('fsInfoDesc').textContent=i.desc;
+  document.querySelectorAll('.chip-btn').forEach(b=>b.classList.toggle('active',b.dataset.part===k));
+}
+
+/* ===== 3. MOTOR 3D ===== */
+const templateSequence=['T','A','C','G','A','A','T','C','G'];
+const complementMap={A:'T',T:'A',C:'G',G:'C'};
+let currentComplement=['A','T','G','C','T','T','A','G','C'];
+let autoRotate=true,helicaseOpen=false,showLabels=true,currentHelicaseOffset=0;
+let scene,camera,renderer,helixGroup,gridHelper;
+let pairNodes=[],interactiveMeshes=[],hotspotAnchors=[];
+const stageContainer=document.getElementById('stageContainer');
+const canvas=document.getElementById('dnaCanvas');
+const hotspotLayer=document.getElementById('hotspotLayer');
+
+function init3D(){
+  if(typeof THREE==='undefined'){
+    stageContainer.innerHTML='<div style="padding:2rem;color:#ffd95e">No se pudo cargar el motor 3D. Verifica tu conexión a internet.</div>';
+    return;
+  }
+  scene=new THREE.Scene();
+  const w=stageContainer.clientWidth,h=stageContainer.clientHeight;
+  camera=new THREE.PerspectiveCamera(45,w/h,0.1,100);
+  camera.position.set(0,0.5,16.5);
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(w,h,false);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  scene.add(new THREE.AmbientLight(0xffffff,0.65));
+  const d1=new THREE.DirectionalLight(0xffffff,0.95);d1.position.set(10,15,12);scene.add(d1);
+  const d2=new THREE.DirectionalLight(0xF2B705,0.4);d2.position.set(-10,-8,-10);scene.add(d2);
+  gridHelper=new THREE.GridHelper(14,14,0xF2B705,0x1b5fa8);
+  gridHelper.position.y=-6.2;scene.add(gridHelper);
+  helixGroup=new THREE.Group();scene.add(helixGroup);
+  buildDNAHelix();setupPointerControls();animate();
+  window.addEventListener('resize',onWindowResize);
+}
+
+function buildDNAHelix(){
+  while(helixGroup.children.length)helixGroup.remove(helixGroup.children[0]);
+  pairNodes=[];interactiveMeshes=[];hotspotAnchors=[];hotspotLayer.innerHTML='';
+  const n=templateSequence.length,vs=1.18,tw=0.62;
+  const phG=new THREE.SphereGeometry(0.32,20,20),sgG=new THREE.DodecahedronGeometry(0.36,0);
+  const bbG=new THREE.CylinderGeometry(0.09,0.09,1,12);
+  const bsG=new THREE.CylinderGeometry(0.18,0.18,1,16);bsG.rotateZ(Math.PI/2);
+  const hbG=new THREE.CylinderGeometry(0.055,0.055,0.24,10);hbG.rotateZ(Math.PI/2);
+  const phM=new THREE.MeshStandardMaterial({color:0xE0A100,roughness:0.3,metalness:0.2});
+  const sgM=new THREE.MeshStandardMaterial({color:0x9CC3EA,roughness:0.35,metalness:0.15});
+  const bbM=new THREE.MeshStandardMaterial({color:0x94a3b8,roughness:0.5});
+
+  for(let i=0;i<n;i++){
+    const y=(i-(n-1)/2)*vs;
+    const pc=new THREE.Group();pc.position.y=y;pc.rotation.y=i*tw;helixGroup.add(pc);
+    const s1=new THREE.Group(),s2=new THREE.Group();pc.add(s1);pc.add(s2);
+    const b1t=templateSequence[i],b2t=currentComplement[i]||'?';
+    const valid=complementMap[b1t]===b2t;
+
+    const sug1=new THREE.Mesh(sgG,sgM);sug1.userData={partKey:'desoxirribosa'};s1.add(sug1);interactiveMeshes.push(sug1);
+    const ph1=new THREE.Mesh(phG,phM);ph1.position.set(0.15,vs*0.5,0.35);ph1.userData={partKey:'fosfato'};s1.add(ph1);interactiveMeshes.push(ph1);
+    const l1=new THREE.Mesh(bbG,bbM);l1.position.set(0.075,vs*0.25,0.175);l1.scale.y=0.65;l1.rotation.z=-0.25;l1.rotation.x=0.45;s1.add(l1);
+    const pur1=(b1t==='A'||b1t==='G'),len1=pur1?1.35:0.95;
+    const bm1=new THREE.Mesh(bsG,new THREE.MeshStandardMaterial({color:baseColors[b1t],roughness:0.3}));
+    bm1.scale.x=len1;bm1.position.x=len1*0.5+0.2;bm1.userData={partKey:baseKeyMap[b1t]};s1.add(bm1);interactiveMeshes.push(bm1);
+
+    const sug2=new THREE.Mesh(sgG,sgM);sug2.userData={partKey:'desoxirribosa'};s2.add(sug2);interactiveMeshes.push(sug2);
+    const ph2=new THREE.Mesh(phG,phM);ph2.position.set(-0.15,-vs*0.5,-0.35);ph2.userData={partKey:'fosfato'};s2.add(ph2);interactiveMeshes.push(ph2);
+    const l2=new THREE.Mesh(bbG,bbM);l2.position.set(-0.075,-vs*0.25,-0.175);l2.scale.y=0.65;l2.rotation.z=-0.25;l2.rotation.x=0.45;s2.add(l2);
+    const pur2=(b2t==='A'||b2t==='G'),len2=b2t==='?'?0.5:(pur2?1.35:0.95);
+    const c2=baseColors[b2t]||0x475569;
+    const bm2=new THREE.Mesh(bsG,new THREE.MeshStandardMaterial({color:valid?c2:0xff0055,emissive:valid?0x000000:0x550011,roughness:0.3}));
+    bm2.scale.x=len2;bm2.position.x=-(len2*0.5+0.2);
+    if(baseKeyMap[b2t]){bm2.userData={partKey:baseKeyMap[b2t]};interactiveMeshes.push(bm2);}
+    s2.add(bm2);
+
+    const hg=new THREE.Group();pc.add(hg);
+    if(valid){
+      const nb=(b1t==='G'||b1t==='C')?3:2;
+      const hm=new THREE.MeshStandardMaterial({color:0xE0F0FF,emissive:0xBFE0FF,emissiveIntensity:0.45});
+      for(let b=0;b<nb;b++){
+        const z=(b-(nb-1)/2)*0.22;
+        const a=new THREE.Mesh(hbG,hm);a.position.set(-0.18,0,z);a.userData={partKey:'puentes'};
+        const c=new THREE.Mesh(hbG,hm);c.position.set(0.18,0,z);c.userData={partKey:'puentes'};
+        hg.add(a,c);interactiveMeshes.push(a,c);
       }
     }
+    pairNodes.push({strand1:s1,strand2:s2,hBondGroup:hg,isValidPair:valid});
 
-    function createHotspot(targetObj, labelText, colorHex, partKey) {
-      const el = document.createElement('button');
-      el.className = 'hotspot-pin';
-      el.innerHTML = `<span class="hotspot-dot" style="background:${colorHex};"></span>${labelText}`;
-      el.onclick = (e) => {
-        e.stopPropagation();
-        inspectPart(partKey);
-      };
-      hotspotLayer.appendChild(el);
-      hotspotAnchors.push({ obj: targetObj, el: el });
+    if(i===1)createHotspot(ph1,'Fosfato (PO₄)','#E0A100','fosfato');
+    if(i===3)createHotspot(sug1,'Desoxirribosa','#9CC3EA','desoxirribosa');
+    if(i===4)createHotspot(bm1,'Adenina (A)','#F2B705','adenina');
+    if(i===5)createHotspot(hg,'Puentes de H','#BFE0FF','puentes');
+    if(i===7)createHotspot(bm1,'Citosina (C)','#2E5FD0','citosina');
+  }
+}
+
+function createHotspot(obj,label,color,key){
+  const el=document.createElement('button');
+  el.className='hotspot-pin';
+  el.innerHTML=`<span class="hotspot-dot" style="background:${color}"></span>${label}`;
+  el.addEventListener('pointerdown',e=>e.stopPropagation());
+  el.onclick=e=>{e.stopPropagation();inspectPart(key)};
+  hotspotLayer.appendChild(el);
+  hotspotAnchors.push({obj,el});
+}
+
+function updateHotspots(){
+  hotspotLayer.style.display=showLabels?'block':'none';
+  if(!showLabels)return;
+  const w=stageContainer.clientWidth,h=stageContainer.clientHeight,v=new THREE.Vector3();
+  hotspotAnchors.forEach(it=>{
+    it.obj.getWorldPosition(v);v.project(camera);
+    if(v.z>1){it.el.style.display='none';return}
+    it.el.style.display='flex';
+    it.el.style.left=`${(v.x*0.5+0.5)*w}px`;
+    it.el.style.top=`${(-v.y*0.5+0.5)*h}px`;
+  });
+}
+
+/* Controles: orbitar, zoom (rueda y pellizco) y clic */
+let isDragging=false,dragDistance=0,prevX=0,prevY=0,rotY=0.4,rotX=0.12;
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+const activePointers=new Map();let pinchStart=0;
+
+function setupPointerControls(){
+  stageContainer.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size===2){const p=[...activePointers.values()];pinchStart=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
+    isDragging=true;dragDistance=0;prevX=e.clientX;prevY=e.clientY;
+  });
+  window.addEventListener('pointermove',e=>{
+    if(activePointers.has(e.pointerId))activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size===2){
+      const p=[...activePointers.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      zoomCamera((pinchStart-d)*0.04);pinchStart=d;dragDistance=99;return;
     }
+    if(!isDragging)return;
+    const dx=e.clientX-prevX,dy=e.clientY-prevY;
+    dragDistance+=Math.hypot(dx,dy);
+    rotY+=dx*0.008;rotX=Math.max(-0.85,Math.min(0.85,rotX+dy*0.006));
+    prevX=e.clientX;prevY=e.clientY;
+  });
+  const end=e=>{
+    activePointers.delete(e.pointerId);
+    if(!isDragging)return;
+    if(activePointers.size===0){isDragging=false;if(dragDistance<6&&e.type==='pointerup')handleCanvasClick(e)}
+  };
+  window.addEventListener('pointerup',end);
+  window.addEventListener('pointercancel',end);
+  stageContainer.addEventListener('wheel',e=>{e.preventDefault();zoomCamera(e.deltaY*0.008)},{passive:false});
+}
 
-    function updateHotspots() {
-      hotspotLayer.style.display = showLabels ? 'block' : 'none';
-      if (!showLabels) return;
+function handleCanvasClick(e){
+  const r=canvas.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+  pointer.x=((e.clientX-r.left)/r.width)*2-1;
+  pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hit=raycaster.intersectObjects(interactiveMeshes,false);
+  if(hit.length&&hit[0].object.userData.partKey)inspectPart(hit[0].object.userData.partKey);
+}
 
-      const width = stageContainer.clientWidth;
-      const height = stageContainer.clientHeight;
-      const tempV = new THREE.Vector3();
+function toggleAutoRotate(){autoRotate=!autoRotate;document.getElementById('btnAutoRotate').classList.toggle('active',autoRotate)}
+function toggleHelicase(){helicaseOpen=!helicaseOpen;document.getElementById('btnHelicase').classList.toggle('active',helicaseOpen);if(helicaseOpen)inspectPart('puentes')}
+function toggleLabels(){showLabels=!showLabels;document.getElementById('btnLabels').classList.toggle('active',showLabels)}
+function zoomCamera(d){if(camera)camera.position.z=Math.max(8,Math.min(25,camera.position.z+d))}
+function resetCamera(){
+  camera.position.set(0,0.5,16.5);rotY=0.4;rotX=0.12;helicaseOpen=false;
+  document.getElementById('btnHelicase').classList.remove('active');
+}
 
-      hotspotAnchors.forEach(item => {
-        item.obj.getWorldPosition(tempV);
-        tempV.project(camera);
+/* ===== PANTALLA COMPLETA (ampliar / quitar) ===== */
+function enterFullscreen(){
+  stageContainer.classList.add('fs');
+  document.body.classList.add('fs-lock');
+  stageContainer.scrollIntoView({block:'start'});
+  /* Intento de Fullscreen nativo (Android/escritorio); iOS usa el modo CSS */
+  if(stageContainer.requestFullscreen){stageContainer.requestFullscreen().catch(()=>{})}
+  setTimeout(onWindowResize,60);
+}
+function exitFullscreen(){
+  stageContainer.classList.remove('fs');
+  document.body.classList.remove('fs-lock');
+  if(document.fullscreenElement&&document.exitFullscreen){document.exitFullscreen().catch(()=>{})}
+  setTimeout(onWindowResize,60);
+  document.getElementById('laboratorio').scrollIntoView({block:'start'});
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&stageContainer.classList.contains('fs')){
+    stageContainer.classList.remove('fs');document.body.classList.remove('fs-lock');
+  }
+  setTimeout(onWindowResize,60);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stageContainer.classList.contains('fs'))exitFullscreen()});
 
-        // Ocultar si está detrás de la cámara
-        if (tempV.z > 1) {
-          item.el.style.display = 'none';
-          return;
-        }
-        item.el.style.display = 'flex';
-        const x = (tempV.x * 0.5 + 0.5) * width;
-        const y = (-tempV.y * 0.5 + 0.5) * height;
-        item.el.style.left = `${x}px`;
-        item.el.style.top = `${y}px`;
-      });
-    }
+function onWindowResize(){
+  if(!renderer||!camera)return;
+  const w=stageContainer.clientWidth,h=stageContainer.clientHeight;
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+  renderer.setSize(w,h,false);
+}
+window.addEventListener('orientationchange',()=>setTimeout(onWindowResize,250));
 
-    // Controles de cámara (Orbitar 360°, Zoom y Raycasting Clic)
-    let isDragging = false;
-    let dragDistance = 0;
-    let prevX = 0, prevY = 0;
-    let rotY = 0.4, rotX = 0.12;
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
+function animate(){
+  requestAnimationFrame(animate);
+  if(autoRotate&&!isDragging)rotY+=0.005;
+  helixGroup.rotation.y=rotY;helixGroup.rotation.x=rotX;
+  const target=helicaseOpen?1.15:0;
+  currentHelicaseOffset+=(target-currentHelicaseOffset)*0.08;
+  const R=2.45;
+  pairNodes.forEach(nd=>{
+    nd.strand1.position.x=-(R+currentHelicaseOffset);
+    nd.strand2.position.x=(R+currentHelicaseOffset);
+    nd.hBondGroup.visible=currentHelicaseOffset<0.45;
+  });
+  renderer.render(scene,camera);
+  updateHotspots();
+}
 
-    function setupPointerControls() {
-      stageContainer.addEventListener('pointerdown', (e) => {
-        isDragging = true;
-        dragDistance = 0;
-        prevX = e.clientX;
-        prevY = e.clientY;
-      });
+/* ===== 4. RETO DE COMPLEMENTARIEDAD ===== */
+const strandContainer=document.getElementById('dnaStrand');
+templateSequence.forEach((base,idx)=>{
+  const pair=document.createElement('div');pair.className='base-pair';
+  const sym=(base==='G'||base==='C')?'≡ (3 H)':'= (2 H)';
+  pair.innerHTML=`<div class="base-template">${base}</div><div class="base-connector">${sym}</div>
+    <select class="base-select" id="base-${idx}" aria-label="Base complementaria para ${base}">
+    <option value="">?</option><option>A</option><option>T</option><option>C</option><option>G</option></select>`;
+  strandContainer.appendChild(pair);
+});
 
-      window.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - prevX;
-        const dy = e.clientY - prevY;
-        dragDistance += Math.hypot(dx, dy);
-        rotY += dx * 0.008;
-        rotX = Math.max(-0.85, Math.min(0.85, rotX + dy * 0.006));
-        prevX = e.clientX;
-        prevY = e.clientY;
-      });
+function checkDNA(){
+  let errors=0,incomplete=0;
+  templateSequence.forEach((base,idx)=>{
+    const s=document.getElementById(`base-${idx}`),v=s.value;
+    currentComplement[idx]=v||'?';
+    if(!v){incomplete++;s.style.background='#1b5fa8'}
+    else if(v===complementMap[base])s.style.background='#1E8E5A';
+    else{errors++;s.style.background='#D13438'}
+  });
+  if(typeof THREE!=='undefined')buildDNAHelix();
+  const f=document.getElementById('labFeedback');f.style.display='block';
+  if(incomplete>0){f.style.background='rgba(242,183,5,.2)';f.style.color='#ffd95e';f.textContent=`⚠️ Aún faltan ${incomplete} nucleótidos por emparejar. Observa en el modelo 3D los peldaños incompletos.`}
+  else if(errors===0){f.style.background='rgba(30,142,90,.25)';f.style.color='#9df0c4';f.textContent='✅ ¡Doble hélice estable sin mutaciones! Todos los puentes de hidrógeno (A=T y C≡G) se formaron correctamente en el modelo 3D.'}
+  else{f.style.background='rgba(209,52,56,.25)';f.style.color='#ffb3b5';f.textContent=`🚨 Se detectaron ${errors} errores de emparejamiento (mutación puntual resaltada en rojo en el modelo 3D).`}
+}
 
-      window.addEventListener('pointerup', (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        // Si fue un clic limpio (sin arrastrar), detectar qué molécula tocó
-        if (dragDistance < 6) {
-          handleCanvasClick(e);
-        }
-      });
+/* ===== 5. RÚBRICA ===== */
+const rubric=[
+ ['1. Diagnóstico Clínico','Identifica factores de riesgo genético mediante familiograma e información pertinente.','Identifica los principales factores hereditarios del caso.','Identifica algunos antecedentes sin integrarlos.','No logra identificar riesgos genéticos.'],
+ ['2. Diseño del Material (DUA)','Diseña recursos visuales creativos, accesibles y científicamente fundamentados.','Diseña materiales educativos adecuados para el paciente.','Los materiales requieren ajustes de claridad científica.','El diseño es poco pertinente para el público.'],
+ ['3. Ejecución y Consejería','Desarrolla la educación/simulación según lo planificado con empatía y precisión.','Ejecuta la mayoría de las intervenciones clínicas.','Ejecuta parcialmente la intervención educativa.','No logra desarrollar la intervención.'],
+ ['4. Trabajo Colaborativo','Demuestra liderazgo, comunicación asertiva y apoyo al equipo de salud.','Colabora de manera responsable en su rol asignado.','Participa de forma irregular en el equipo.','Muestra poca participación y compromiso.'],
+ ['5. Reflexión Bioética','Analiza resultados, dilemas éticos y propone mejoras fundamentadas.','Reconoce logros y dificultades del proceso.','Presenta una reflexión superficial.','No realiza una reflexión significativa.'],
+ ['6. Impacto Educativo','Genera recursos útiles y evidencias claras de comprensión en los participantes.','Cumple el propósito educativo del servicio.','Alcanza parcialmente el propósito educativo.','No presenta evidencias suficientes.']
+];
+const scores=[0,0,0,0,0,0];
+document.getElementById('rubricBody').innerHTML=rubric.map((r,i)=>
+  `<tr><td><strong>${r[0]}</strong></td>`+[4,3,2,1].map((p,k)=>`<td class="rubric-cell" onclick="selectScore(${i},${p},this)">${r[k+1]}</td>`).join('')+`</tr>`).join('');
 
-      stageContainer.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        zoomCamera(e.deltaY * 0.008);
-      }, { passive: false });
-    }
+function selectScore(row,pts,cell){
+  scores[row]=pts;
+  cell.parentElement.querySelectorAll('.rubric-cell').forEach(td=>td.classList.remove('selected'));
+  cell.classList.add('selected');
+  const total=scores.reduce((a,b)=>a+b,0),pct=Math.round(total/24*100);
+  document.getElementById('totalScore').textContent=total;
+  document.getElementById('percentScore').textContent=pct;
+  document.getElementById('scoreStatus').textContent=pct>=80
+    ?'🏆 ¡Meta de logro alcanzada (≥ 80%)! Desempeño clínico y educativo destacado.'
+    :'📌 Continúa completando los criterios (Meta esperada: ≥ 80% / 20 pts).';
+}
 
-    function handleCanvasClick(e) {
-      const rect = canvas.getBoundingClientRect();
-      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
-
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-      raycaster.setFromCamera(pointer, camera);
-      const intersects = raycaster.intersectObjects(interactiveMeshes, false);
-
-      if (intersects.length > 0) {
-        const hit = intersects[0].object;
-        if (hit.userData && hit.userData.partKey) {
-          inspectPart(hit.userData.partKey);
-        }
-      }
-    }
-
-    function toggleAutoRotate() {
-      autoRotate = !autoRotate;
-      document.getElementById('btnAutoRotate').classList.toggle('active', autoRotate);
-    }
-
-    function toggleHelicase() {
-      helicaseOpen = !helicaseOpen;
-      document.getElementById('btnHelicase').classList.toggle('active', helicaseOpen);
-      if (helicaseOpen) inspectPart('puentes');
-    }
-
-    function toggleLabels() {
-      showLabels = !showLabels;
-      document.getElementById('btnLabels').classList.toggle('active', showLabels);
-    }
-
-    function zoomCamera(delta) {
-      camera.position.z = Math.max(8, Math.min(25, camera.position.z + delta));
-    }
-
-    function resetCamera() {
-      camera.position.set(0, 0.5, 16.5);
-      rotY = 0.4;
-      rotX = 0.12;
-      helicaseOpen = false;
-      document.getElementById('btnHelicase').classList.remove('active');
-    }
-
-    function onWindowResize() {
-      if (!renderer || !camera) return;
-      const width = stageContainer.clientWidth;
-      const height = stageContainer.clientHeight;
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-    }
-
-    function animate() {
-      requestAnimationFrame(animate);
-
-      if (autoRotate && !isDragging) {
-        rotY += 0.005;
-      }
-
-      helixGroup.rotation.y = rotY;
-      helixGroup.rotation.x = rotX;
-
-      // Animación suave de apertura por Helicasa
-      const targetOffset = helicaseOpen ? 1.15 : 0;
-      currentHelicaseOffset += (targetOffset - currentHelicaseOffset) * 0.08;
-
-      const baseRadius = 2.45;
-      pairNodes.forEach(node => {
-        node.strand1.position.x = -(baseRadius + currentHelicaseOffset);
-        node.strand2.position.x = (baseRadius + currentHelicaseOffset);
-        // Ocultar puentes de hidrógeno cuando la helicasa abre las hebras
-        node.hBondGroup.visible = currentHelicaseOffset < 0.45;
-      });
-
-      renderer.render(scene, camera);
-      updateHotspots();
-    }
-
-    // =========================================================
-    // 4. RETO DE COMPLEMENTARIEDAD SINCRONIZADO CON EL 3D
-    // =========================================================
-    const strandContainer = document.getElementById('dnaStrand');
-
-    templateSequence.forEach((base, idx) => {
-      const pair = document.createElement('div');
-      pair.className = 'base-pair';
-      const bondsSymbol = (base === 'G' || base === 'C') ? '≡ (3 H)' : '= (2 H)';
-      pair.innerHTML = `
-        <div class="base-template">${base}</div>
-        <div class="base-connector">${bondsSymbol}</div>
-        <select class="base-select" id="base-${idx}" aria-label="Base complementaria para ${base}">
-          <option value="">?</option>
-          <option value="A">A</option>
-          <option value="T">T</option>
-          <option value="C">C</option>
-          <option value="G">G</option>
-        </select>
-      `;
-      strandContainer.appendChild(pair);
-    });
-
-    function checkDNA() {
-      let errors = 0;
-      let incomplete = 0;
-
-      templateSequence.forEach((base, idx) => {
-        const select = document.getElementById(`base-${idx}`);
-        const val = select.value;
-        currentComplement[idx] = val || '?';
-
-        if (!val) {
-          incomplete++;
-          select.style.background = '#334155';
-        } else if (val === complementMap[base]) {
-          select.style.background = '#059669';
-        } else {
-          errors++;
-          select.style.background = '#dc2626';
-        }
-      });
-
-      // Actualizar en tiempo real el modelo 3D con la secuencia del estudiante
-      if (typeof THREE !== 'undefined') {
-        buildDNAHelix();
-      }
-
-      const feedback = document.getElementById('labFeedback');
-      feedback.style.display = 'block';
-
-      if (incomplete > 0) {
-        feedback.style.background = 'rgba(245, 158, 11, 0.2)';
-        feedback.style.color = '#fcd34d';
-        feedback.textContent = `⚠️ Aún faltan ${incomplete} nucleótidos por emparejar. Observa en el modelo 3D los peldaños incompletos.`;
-      } else if (errors === 0) {
-        feedback.style.background = 'rgba(16, 185, 129, 0.2)';
-        feedback.style.color = '#6ee7b7';
-        feedback.textContent = '✅ ¡Doble hélice estable sin mutaciones! Todos los puentes de hidrógeno (A=T y C≡G) se han formado correctamente en el modelo 3D.';
-      } else {
-        feedback.style.background = 'rgba(239, 68, 68, 0.2)';
-        feedback.style.color = '#fca5a5';
-        feedback.textContent = `🚨 Se detectaron ${errors} errores de emparejamiento (mutación puntual resaltada en rojo en el modelo 3D).`;
-      }
-    }
-
-    // =========================================================
-    // 5. RÚBRICA INTERACTIVA DE 24 PUNTOS
-    // =========================================================
-    const scores = [0, 0, 0, 0, 0, 0];
-
-    function selectScore(row, points, cell) {
-      scores[row] = points;
-      const tr = cell.parentElement;
-      tr.querySelectorAll('.rubric-cell').forEach(td => td.classList.remove('selected'));
-      cell.classList.add('selected');
-
-      const total = scores.reduce((a, b) => a + b, 0);
-      const percent = Math.round((total / 24) * 100);
-      document.getElementById('totalScore').textContent = total;
-      document.getElementById('percentScore').textContent = percent;
-
-      const status = document.getElementById('scoreStatus');
-      if (percent >= 80) {
-        status.textContent = '🏆 ¡Meta de logro alcanzada (≥ 80%)! Desempeño clínico y educativo destacado.';
-      } else {
-        status.textContent = '📌 Continúa completando los criterios (Meta esperada: ≥ 80% / 20 pts).';
-      }
-    }
-
-    // Inicializar escena 3D al cargar la página
-    window.addEventListener('DOMContentLoaded', init3D);
-  </script>
+inspectPart('fosfato');
+window.addEventListener('DOMContentLoaded',init3D);
+</script>
 </body>
 </html>

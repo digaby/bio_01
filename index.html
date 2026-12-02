@@ -3,25 +3,25 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Explorando el ADN · Universidad Mesoamericana</title>
+<title>Explorando el ADN y las rutas metabólicas · Universidad Mesoamericana</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   /* ============ PALETA UMES (ajusta aquí si necesitas el tono exacto) ============ */
   :root{
-    --blue:#003A70;        /* Azul institucional */
-    --blue-dark:#00264D;
-    --blue-light:#1B5FA8;
-    --blue-soft:#E8F0F9;
+    --blue:#0F5C36;        /* Azul institucional */
+    --blue-dark:#083D24;
+    --blue-light:#2E8B57;
+    --blue-soft:#E7F3E8;
     --gold:#F2B705;        /* Dorado salesiano */
     --gold-dark:#C99700;
     --white:#FFFFFF;
-    --bg:#F5F7FA;
-    --text:#1B2A3F;
-    --muted:#5E6E85;
-    --border:#DCE4EF;
+    --bg:#F3F8F4;
+    --text:#1B2E24;
+    --muted:#5B6F63;
+    --border:#D3E5D8;
     --ok:#1E8E5A; --bad:#D13438;
     --radius:14px;
-    --shadow:0 10px 25px -8px rgba(0,58,112,.18);
+    --shadow:0 10px 25px -8px rgba(15,92,54,.18);
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
   html{scroll-behavior:smooth}
@@ -79,7 +79,7 @@
 
   .weeks-tabs{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:1.4rem}
   .tab-btn{padding:.75rem 1.2rem;border-radius:10px;border:1px solid var(--border);background:#fff;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s}
-  .tab-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 6px 15px rgba(0,58,112,.25);border-bottom:3px solid var(--gold)}
+  .tab-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 6px 15px rgba(15,92,54,.25);border-bottom:3px solid var(--gold)}
   .week-panel{display:none;background:#fff;border-radius:var(--radius);padding:1.8rem;box-shadow:var(--shadow);border:1px solid var(--border);animation:fadeIn .3s ease}
   .week-panel.active{display:grid;grid-template-columns:1.4fr 1fr;gap:2rem}
   .week-panel h3{color:var(--blue)}
@@ -89,27 +89,27 @@
   .check-complete{margin-top:1.2rem;display:flex;align-items:center;gap:.6rem;font-weight:600;color:var(--blue);cursor:pointer}
 
   /* ============ LABORATORIO 3D ============ */
-  .lab-wrapper{background:var(--blue-dark);color:#f4f7fb;border-radius:18px;padding:1.6rem;box-shadow:0 20px 40px rgba(0,38,77,.3);border:1px solid #0d3d73}
+  .lab-wrapper{background:var(--blue-dark);color:#f4f7fb;border-radius:18px;padding:1.6rem;box-shadow:0 20px 40px rgba(8,61,36,.3);border:1px solid #136B3E}
   .lab-topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:1.2rem}
   .lab-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(242,183,5,.15);border:1px solid var(--gold);color:var(--gold);padding:.35rem .85rem;border-radius:999px;font-size:.78rem;font-weight:700}
   .lab-controls{display:flex;gap:.5rem;flex-wrap:wrap}
-  .ctrl-btn{background:#0d3d73;color:#fff;border:1px solid #1b5fa8;padding:.5rem .85rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.35rem}
+  .ctrl-btn{background:#136B3E;color:#fff;border:1px solid #2E8B57;padding:.5rem .85rem;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.35rem}
   .ctrl-btn:hover{border-color:var(--gold)}
   .ctrl-btn.active{background:var(--gold);color:var(--blue-dark);border-color:var(--gold)}
   .lab-3d-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:1.4rem;align-items:stretch}
 
-  .stage-container{position:relative;height:500px;background:radial-gradient(circle at center,#0c3a6e 0%,#021426 100%);border-radius:14px;border:1px solid #0d3d73;
+  .stage-container{position:relative;height:500px;background:radial-gradient(circle at center,#0E5A35 0%,#04180F 100%);border-radius:14px;border:1px solid #136B3E;
     overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y}
   .stage-container:active{cursor:grabbing}
   #dnaCanvas{width:100%;height:100%;display:block}
-  .stage-hint{position:absolute;bottom:12px;left:12px;background:rgba(0,20,45,.82);border:1px solid rgba(255,255,255,.15);padding:.4rem .75rem;border-radius:8px;font-size:.76rem;color:#d6e2f2;pointer-events:none;max-width:70%}
+  .stage-hint{position:absolute;bottom:12px;left:12px;background:rgba(4,24,15,.82);border:1px solid rgba(255,255,255,.15);padding:.4rem .75rem;border-radius:8px;font-size:.76rem;color:#d6e2f2;pointer-events:none;max-width:70%}
 
   /* Botones de pantalla completa */
   .fs-open{position:absolute;top:12px;right:12px;z-index:5;background:var(--gold);color:var(--blue-dark);border:none;border-radius:10px;padding:.55rem .9rem;font-weight:800;font-size:.82rem;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);display:inline-flex;align-items:center;gap:.4rem}
   .fs-bar{display:none;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:6;gap:.45rem;flex-wrap:wrap;align-items:center}
-  .fs-bar .ctrl-btn{background:rgba(0,20,45,.85);backdrop-filter:blur(6px)}
+  .fs-bar .ctrl-btn{background:rgba(4,24,15,.85);backdrop-filter:blur(6px)}
   .fs-exit{margin-left:auto;background:var(--gold);color:var(--blue-dark);border:none;border-radius:10px;padding:.55rem .95rem;font-weight:800;font-size:.85rem;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-  .fs-info{display:none;position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;background:rgba(0,20,45,.9);border:1px solid var(--gold);border-radius:12px;padding:.7rem .9rem;font-size:.82rem;color:#e6eefa;max-height:34%;overflow:auto}
+  .fs-info{display:none;position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;background:rgba(4,24,15,.9);border:1px solid var(--gold);border-radius:12px;padding:.7rem .9rem;font-size:.82rem;color:#e6eefa;max-height:34%;overflow:auto}
   .fs-info b{color:var(--gold);display:block;margin-bottom:.15rem}
 
   .stage-container.fs{position:fixed;inset:0;z-index:3000;height:100vh;height:100dvh;border-radius:0;border:none;touch-action:none}
@@ -118,26 +118,26 @@
   .stage-container.fs .fs-info{display:block}
 
   .hotspot-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-  .hotspot-pin{position:absolute;transform:translate(-50%,-50%);background:rgba(0,20,45,.9);color:#fff;border:1.5px solid var(--gold);padding:.25rem .6rem;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.45);display:flex;align-items:center;gap:.3rem}
+  .hotspot-pin{position:absolute;transform:translate(-50%,-50%);background:rgba(4,24,15,.9);color:#fff;border:1.5px solid var(--gold);padding:.25rem .6rem;border-radius:999px;font-size:.72rem;font-weight:700;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.45);display:flex;align-items:center;gap:.3rem}
   .hotspot-pin:hover{background:var(--blue-light);z-index:10}
   .hotspot-dot,.color-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 
-  .inspector-panel{background:#06305c;border:1px solid #0d3d73;border-radius:14px;padding:1.3rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
+  .inspector-panel{background:#0A4A2B;border:1px solid #136B3E;border-radius:14px;padding:1.3rem;display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
   .legend-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.55rem 0 .75rem}
-  .chip-btn{background:#0d3d73;border:1px solid #1b5fa8;color:#fff;padding:.35rem .65rem;border-radius:8px;font-size:.77rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;transition:.2s}
-  .chip-btn:hover,.chip-btn.active{border-color:var(--gold);background:#02213f}
-  .inspector-card{background:rgba(0,20,45,.5);border-left:4px solid var(--gold);border-radius:10px;padding:1.1rem}
+  .chip-btn{background:#136B3E;border:1px solid #2E8B57;color:#fff;padding:.35rem .65rem;border-radius:8px;font-size:.77rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;transition:.2s}
+  .chip-btn:hover,.chip-btn.active{border-color:var(--gold);background:#052E1B}
+  .inspector-card{background:rgba(4,24,15,.5);border-left:4px solid var(--gold);border-radius:10px;padding:1.1rem}
   .inspector-card h4{font-size:1.1rem;color:var(--gold);margin-bottom:.35rem}
   .inspector-tag{display:inline-block;font-size:.74rem;font-weight:700;background:rgba(242,183,5,.18);color:#ffd95e;padding:.2rem .55rem;border-radius:6px;margin-bottom:.6rem}
   .inspector-card p{font-size:.87rem;color:#d6e2f2;margin-bottom:.6rem}
-  .clinical-box{background:rgba(27,95,168,.35);border:1px solid rgba(255,255,255,.2);padding:.75rem;border-radius:8px;font-size:.83rem;color:#eaf2fc}
+  .clinical-box{background:rgba(46,139,87,.35);border:1px solid rgba(255,255,255,.2);padding:.75rem;border-radius:8px;font-size:.83rem;color:#eaf2fc}
 
   .builder-section{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.12)}
   .dna-strand{display:flex;gap:.65rem;flex-wrap:wrap;margin:1rem 0}
   .base-pair{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:.65rem;text-align:center;min-width:72px;flex:1}
   .base-template{font-size:1.25rem;font-weight:800;color:var(--gold)}
-  .base-connector{font-size:.76rem;color:#b7c8de;margin:.2rem 0}
-  .base-select{width:100%;padding:.35rem;border-radius:6px;border:none;font-weight:700;text-align:center;background:#1b5fa8;color:#fff;cursor:pointer}
+  .base-connector{font-size:.76rem;color:#bcd3c4;margin:.2rem 0}
+  .base-select{width:100%;padding:.35rem;border-radius:6px;border:none;font-weight:700;text-align:center;background:#2E8B57;color:#fff;cursor:pointer}
   .lab-feedback{margin-top:.9rem;padding:.95rem;border-radius:10px;font-weight:600;font-size:.9rem;display:none}
 
   /* ============ RÚBRICA ============ */
@@ -150,9 +150,51 @@
   .rubric-cell.selected{background:#FFF0B3;outline:2px solid var(--gold);font-weight:600}
   .score-banner{margin-top:1.2rem;background:var(--blue);color:#fff;padding:1.1rem 1.5rem;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-bottom:4px solid var(--gold)}
 
-  footer{background:var(--blue-dark);color:#cfdcec;padding:3rem 5%;margin-top:3rem;font-size:.9rem;border-top:4px solid var(--gold)}
+  footer{background:var(--blue-dark);color:#d2e6d8;padding:3rem 5%;margin-top:3rem;font-size:.9rem;border-top:4px solid var(--gold)}
   footer h4{color:var(--gold);margin-bottom:.75rem}
 
+
+  /* ============ RUTAS METABÓLICAS ============ */
+  .rm-moments{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem;margin-bottom:1.4rem}
+  .rm-moment{background:#fff;border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:12px;padding:.8rem 1rem;font-size:.85rem}
+  .rm-moment b{display:block;color:var(--blue)}
+  .rm-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.2rem}
+  .rm-tab{padding:.85rem .5rem;border-radius:12px;border:1px solid var(--border);background:#fff;font-weight:800;color:var(--muted);cursor:pointer;font-size:.95rem;transition:.2s}
+  .rm-tab.active{background:var(--blue);color:#fff;border-color:var(--blue);border-bottom:4px solid var(--gold);box-shadow:0 6px 15px rgba(15,92,54,.25)}
+  .rm-panel{display:none}.rm-panel.active{display:block;animation:fadeIn .3s ease}
+  .rm-main{display:grid;grid-template-columns:1.9fr 1fr;gap:1.2rem}
+  .rm-box{background:linear-gradient(#fff,#F1F8F2);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .rm-box-h{background:var(--blue);color:#fff;padding:.7rem 1.1rem;font-weight:800;border-bottom:3px solid var(--gold)}
+  .rm-box-b{padding:1.1rem}
+  .rm-stage{height:400px;margin-bottom:1rem}
+  .rm-chips,.rm-flow{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.9rem}
+  .rm-chip{background:#fff;border:2px solid var(--border);color:var(--blue);border-radius:999px;padding:.4rem .9rem;font-weight:700;font-size:.85rem;cursor:pointer;transition:.2s}
+  .rm-chip.active{background:var(--blue-soft);border-color:var(--blue-light)}
+  .rm-flow .rm-chip:not(:last-child)::after{content:" →";color:var(--gold-dark)}
+  .rm-detail{background:#fff;border:1px solid var(--border);border-left:4px solid var(--blue-light);border-radius:10px;padding:1rem}
+  .rm-detail h4{color:var(--blue);font-size:1.1rem}
+  .rm-where{display:inline-block;font-size:.76rem;font-weight:700;background:var(--blue-soft);color:var(--blue);padding:.15rem .6rem;border-radius:6px;margin:.3rem 0 .6rem}
+  .rm-detail dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .8rem;font-size:.86rem}
+  .rm-detail dt{font-weight:800;color:var(--blue-light)}
+  .rm-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+  .rm-btn{border:none;border-radius:10px;padding:.65rem 1rem;font-weight:800;font-size:.86rem;cursor:pointer;color:#fff;background:var(--blue);display:inline-flex;gap:.4rem;align-items:center}
+  .rm-btn.alt{background:var(--blue-light)}.rm-btn.gold{background:var(--gold);color:var(--blue-dark)}
+  .rm-btn.active{outline:3px solid var(--gold)}
+  .rm-explain{margin-top:1rem;background:#FFF8DC;border:1px solid var(--gold);border-radius:10px;padding:.9rem;font-size:.86rem}
+  .rm-case p{font-size:.9rem;margin-bottom:.7rem}
+  .rm-meter{display:inline-block;background:var(--blue-dark);color:#9df0c4;font:800 2rem/1 monospace;padding:.6rem 1rem;border-radius:12px;margin-bottom:.8rem;border:3px solid var(--gold)}
+  .rm-meter small{font-size:.8rem;color:#fff}
+  .rm-opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--border);border-radius:10px;padding:.55rem .8rem;margin-bottom:.45rem;font-weight:600;font-size:.84rem;cursor:pointer;color:var(--text)}
+  .rm-opt.ok{border-color:var(--ok);background:#E3F5EA}.rm-opt.no{border-color:var(--bad);background:#FDE8E8}
+  .rm-fb{font-size:.84rem;margin-top:.4rem;color:var(--blue)}
+  .rm-cards{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.4rem}
+  .rm-card ul{list-style:none;margin-bottom:1rem}.rm-card li{padding:.2rem 0;font-weight:600}.rm-card li::before{content:"✔ ";color:var(--ok)}
+  .rm-verified{margin-top:1.4rem;background:var(--blue-soft);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.2rem;font-weight:700;color:var(--blue)}
+  .rm-ia{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.8rem;margin-top:1rem;font-size:.84rem}
+  .rm-ia div{background:#fff;border:1px solid var(--border);border-radius:10px;padding:.7rem .9rem}.rm-ia b{color:var(--blue);display:block}
+  .stage-container.vr .hotspot-layer,.stage-container.vr .fs-info{display:none}
+  .stage-container.vr::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:#000;z-index:4}
+  @media (max-width:960px){.rm-main,.rm-cards{grid-template-columns:1fr}.rm-detail dl{grid-template-columns:1fr}.rm-tab{font-size:.78rem}}
   @media (max-width:960px){
     .hero,.week-panel.active,.lab-3d-grid{grid-template-columns:1fr}
     .stage-container{height:420px}
@@ -187,6 +229,7 @@
     <a href="#fundamentacion">Competencias</a>
     <a href="#ruta-aprendizaje">Ruta (4 Semanas)</a>
     <a href="#laboratorio">Lab 3D</a>
+    <a href="#rutas-metabolicas">Rutas metabólicas</a>
     <a href="#evaluacion">Evaluación</a>
   </nav>
   <div class="progress-pill" id="progressDisplay">Progreso: 0% (0/4 semanas)</div>
@@ -356,7 +399,7 @@
 
       <div class="inspector-panel">
         <div>
-          <small style="color:#b7c8de;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Selecciona una estructura o toca el 3D:</small>
+          <small style="color:#bcd3c4;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Selecciona una estructura o toca el 3D:</small>
           <div class="legend-chips">
             <button class="chip-btn active" data-part="fosfato" onclick="inspectPart('fosfato')"><span class="color-dot" style="background:#E0A100"></span>Fosfato (PO₄)</button>
             <button class="chip-btn" data-part="desoxirribosa" onclick="inspectPart('desoxirribosa')"><span class="color-dot" style="background:#9CC3EA"></span>Desoxirribosa</button>
@@ -373,7 +416,7 @@
             <div class="clinical-box" id="inspClinical"></div>
           </div>
         </div>
-        <div style="background:rgba(255,255,255,.06);padding:.85rem;border-radius:10px;font-size:.82rem;color:#b7c8de">
+        <div style="background:rgba(255,255,255,.06);padding:.85rem;border-radius:10px;font-size:.82rem;color:#bcd3c4">
           <strong>💡 Tip:</strong> Activa <em>“Simular Helicasa”</em> para ver cómo se separan las hebras antiparalelas (5'→3' y 3'→5') al romperse los puentes de hidrógeno.
         </div>
       </div>
@@ -383,13 +426,95 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
         <div>
           <h4 style="color:var(--gold);font-size:1.05rem">🧪 Reto Práctico: Emparejamiento de Bases en la Hélice 3D</h4>
-          <small style="color:#b7c8de">Completa la hebra complementaria (<strong>A=T</strong> con 2 puentes H; <strong>C≡G</strong> con 3 puentes H) y observa cómo se actualiza el modelo 3D:</small>
+          <small style="color:#bcd3c4">Completa la hebra complementaria (<strong>A=T</strong> con 2 puentes H; <strong>C≡G</strong> con 3 puentes H) y observa cómo se actualiza el modelo 3D:</small>
         </div>
         <button class="btn btn-primary" onclick="checkDNA()">Verificar en Modelo 3D 🧬</button>
       </div>
       <div class="dna-strand" id="dnaStrand"></div>
       <div class="lab-feedback" id="labFeedback"></div>
     </div>
+  </div>
+</section>
+
+
+<!-- ============ RUTAS METABÓLICAS ============ -->
+<section class="block" id="rutas-metabolicas">
+  <div class="section-header">
+    <span class="section-tag">Bioquímica · Licenciatura en Enfermería</span>
+    <h2>Rutas metabólicas</h2>
+    <p>Explora las rutas de carbohidratos, proteínas y grasas, y aplícalas a un caso clínico. Trabajo en equipos: Equipo 1 (carbohidratos), Equipo 2 (proteínas), Equipo 3 (grasas). Cada equipo identifica sustratos, productos, enzimas relevantes, finalidad de la ruta y su relación con otras vías.</p>
+  </div>
+  <div class="rm-moments">
+    <div class="rm-moment"><b>Momento 1 · Activación</b>Tres situaciones clínicas: hipoglucemia, desnutrición proteico-energética y alteraciones del metabolismo de lípidos.</div>
+    <div class="rm-moment"><b>Momento 2 · Exploración</b>Recursos visuales y modelo 3D / realidad virtual por equipos.</div>
+    <div class="rm-moment"><b>Momento 3 · Aplicación clínica</b>Caso clínico, esquema visual y explicación de conclusiones.</div>
+  </div>
+
+  <div class="rm-tabs">
+    <button class="rm-tab active" data-k="carb" onclick="rmTab('carb')">🧬 Carbohidratos</button>
+    <button class="rm-tab" data-k="prot" onclick="rmTab('prot')">🔗 Proteínas</button>
+    <button class="rm-tab" data-k="fat" onclick="rmTab('fat')">💧 Grasas</button>
+  </div>
+
+  <!-- CARBOHIDRATOS: demostración 3D / VR -->
+  <div class="rm-panel active" id="rm-carb">
+    <div class="rm-main">
+      <div class="rm-box">
+        <div class="rm-box-h">Rutas de Carbohidratos · Demostración 3D interactiva y realidad virtual</div>
+        <div class="rm-box-b">
+          <div class="stage-container rm-stage" id="mStage">
+            <canvas id="mCanvas"></canvas>
+            <div class="hotspot-layer" id="mHot"></div>
+            <button class="fs-open" onclick="mEnterFs()" aria-label="Ampliar a pantalla completa">⛶ Pantalla completa</button>
+            <div class="fs-bar">
+              <button class="ctrl-btn" onclick="mSelect((mStep+4)%5)">◀</button>
+              <button class="ctrl-btn" onclick="mSelect((mStep+1)%5)">▶</button>
+              <button class="ctrl-btn" onclick="mToggleTour()">⏯ Recorrido</button>
+              <button class="ctrl-btn" onclick="mSetVR(!mVR)">🥽 VR</button>
+              <button class="ctrl-btn" onclick="mZoomBy(-2.5)">➕</button>
+              <button class="ctrl-btn" onclick="mZoomBy(2.5)">➖</button>
+              <button class="fs-exit" onclick="mExitFs()" aria-label="Salir de pantalla completa">✕ Salir</button>
+            </div>
+            <div class="fs-info"><b id="mFsT"></b><span id="mFsD"></span></div>
+            <div class="stage-hint">👆 Toca una molécula · arrastra para girar · pellizca para zoom</div>
+          </div>
+          <div class="rm-chips" id="chips-carb"></div>
+          <div class="rm-detail" id="det-carb"></div>
+          <div class="rm-actions">
+            <button class="rm-btn" id="mVrBtn" onclick="mSetVR(!mVR)">🥽 Modo realidad virtual</button>
+            <button class="rm-btn alt" onclick="mToggleTour()" id="mTourBtn">▶ Recorrido guiado</button>
+            <button class="rm-btn gold" onclick="document.getElementById('rmExplain').hidden=!document.getElementById('rmExplain').hidden">💬 Ver explicación</button>
+          </div>
+          <div class="rm-explain" id="rmExplain" hidden>
+            <strong>Ruta integrada:</strong> la glucosa entra a la célula y se fosforila; en el citosol la glucólisis la convierte en 2 piruvato con un rendimiento neto de 2 ATP. Con oxígeno, el piruvato entra a la mitocondria como acetil-CoA, que el ciclo de Krebs oxida para producir coenzimas reducidas (NADH y FADH₂). La cadena transportadora de electrones y la ATP sintasa usan esas coenzimas para sintetizar la mayor parte del ATP.
+            <br><em>Material de apoyo: contrástalo con la bibliografía y los materiales del docente antes de usarlo en tus entregables.</em>
+          </div>
+          <p style="font-size:.78rem;color:var(--muted);margin-top:.8rem">🥽 <strong>Modo VR:</strong> divide la pantalla en dos vistas (una por ojo). Úsalo con el teléfono en horizontal dentro de un visor tipo Cardboard.</p>
+        </div>
+      </div>
+      <div class="rm-box">
+        <div class="rm-box-h">🩺 Aplicación clínica</div>
+        <div class="rm-box-b rm-case" id="case-carb"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rm-panel" id="rm-prot"></div>
+  <div class="rm-panel" id="rm-fat"></div>
+
+  <div class="rm-cards">
+    <div class="rm-box"><div class="rm-box-h">Rutas de Proteínas</div><div class="rm-box-b rm-card">
+      <ul><li>Aminoácidos</li><li>Transaminación</li><li>Ciclo de la urea</li></ul>
+      <button class="rm-btn alt" onclick="rmTab('prot',true)">Explorar esta pestaña →</button></div></div>
+    <div class="rm-box"><div class="rm-box-h">Rutas de Grasas</div><div class="rm-box-b rm-card">
+      <ul><li>Lipólisis</li><li>Beta-oxidación</li><li>Acetil-CoA</li></ul>
+      <button class="rm-btn alt" onclick="rmTab('fat',true)">Explorar esta pestaña →</button></div></div>
+  </div>
+  <div class="rm-verified">🛡️ Contenido científico revisado por el docente</div>
+  <div class="rm-ia">
+    <div><b>1. Transparencia</b>Indica qué herramientas de IA usaste, para qué y en qué partes de tu trabajo.</div>
+    <div><b>2. Verificación</b>Contrasta enzimas, reacciones y productos con bibliografía académica.</div>
+    <div><b>3. Privacidad</b>No ingreses datos identificables de pacientes; los casos son ficticios o anonimizados.</div>
   </div>
 </section>
 
@@ -429,6 +554,247 @@
 </footer>
 
 <script>
+
+/* ===== 0. RUTAS METABÓLICAS (datos, paneles y visor 3D/VR) ===== */
+const $=id=>document.getElementById(id);
+const PATHS={
+ carb:{steps:[
+  {n:'Glucosa',where:'Entrada a la célula (transportadores GLUT) y citosol',sub:'Glucosa de la dieta o del glucógeno',prod:'Glucosa-6-fosfato',enz:'Hexoquinasa (casi todos los tejidos) y glucoquinasa (hígado)',fin:'Atrapar la glucosa en la célula y prepararla para su uso',rel:'Glucógeno (glucogénesis y glucogenólisis) y vía de las pentosas fosfato'},
+  {n:'Glucólisis',where:'Citosol',sub:'Glucosa, 2 ATP, 2 NAD⁺',prod:'2 piruvato, 2 NADH y ganancia neta de 2 ATP',enz:'Hexoquinasa, fosfofructoquinasa-1 (PFK-1) y piruvato quinasa',fin:'Obtener energía rápida, sin necesidad de oxígeno',rel:'Sin oxígeno el piruvato pasa a lactato; la gluconeogénesis revierte la ruta con enzimas propias'},
+  {n:'Piruvato',where:'Matriz mitocondrial',sub:'Piruvato, CoA, NAD⁺',prod:'Acetil-CoA, CO₂ y NADH',enz:'Complejo piruvato deshidrogenasa (requiere tiamina, vitamina B1)',fin:'Conectar la glucólisis con el ciclo de Krebs',rel:'El acetil-CoA también proviene de la beta-oxidación y de aminoácidos'},
+  {n:'Ciclo de Krebs',where:'Matriz mitocondrial',sub:'Acetil-CoA y oxaloacetato',prod:'Por vuelta: 3 NADH, 1 FADH₂, 1 GTP/ATP y 2 CO₂',enz:'Citrato sintasa, isocitrato deshidrogenasa, α-cetoglutarato deshidrogenasa',fin:'Oxidar el acetil-CoA y generar coenzimas reducidas',rel:'Sus intermediarios participan en transaminación, ciclo de la urea y gluconeogénesis'},
+  {n:'ATP',where:'Membrana mitocondrial interna',sub:'NADH, FADH₂, O₂, ADP y Pi',prod:'ATP (≈ 30–32 por glucosa en total) y H₂O',enz:'Complejos de la cadena transportadora y ATP sintasa',fin:'Producir la mayor parte del ATP celular',rel:'Recibe coenzimas reducidas de la glucólisis, el ciclo de Krebs y la beta-oxidación'}],
+  title:'Rutas de Carbohidratos',
+  case:{badge:'50 <small>mg/dL</small>',text:'Un paciente presenta hipoglucemia (glucosa en sangre: 50 mg/dL). ¿Cómo intervienen las rutas de carbohidratos para restablecer sus niveles de energía?',
+   q:'¿Qué proceso libera glucosa desde el hígado cuando baja la glucemia?',opts:['Glucogenólisis hepática','Beta-oxidación','Ciclo de la urea'],ok:0,
+   why:'El glucagón y la adrenalina activan la degradación del glucógeno hepático. Si el ayuno continúa, el hígado produce glucosa por gluconeogénesis (a partir de lactato, aminoácidos y glicerol). El cerebro depende de este suministro de glucosa.'}},
+ prot:{steps:[
+  {n:'Aminoácidos',where:'Intestino y sangre',sub:'Proteínas de la dieta y de los tejidos',prod:'Aminoácidos libres',enz:'Pepsina, tripsina, quimotripsina y otras proteasas',fin:'Aportar aminoácidos para sintetizar proteínas u obtener energía',rel:'El conjunto de aminoácidos alimenta la gluconeogénesis y el ciclo de Krebs'},
+  {n:'Transaminación',where:'Citosol y mitocondria (hígado y músculo)',sub:'Aminoácido y α-cetoglutarato',prod:'α-cetoácido y glutamato',enz:'Aminotransferasas ALT y AST (coenzima: piridoxal fosfato, vitamina B6)',fin:'Redistribuir grupos amino y obtener esqueletos carbonados',rel:'Conecta con el ciclo de Krebs; ALT y AST se usan como marcadores de daño hepático'},
+  {n:'Desaminación',where:'Mitocondria hepática',sub:'Glutamato',prod:'α-cetoglutarato y amonio (NH₄⁺)',enz:'Glutamato deshidrogenasa',fin:'Liberar el nitrógeno para su eliminación',rel:'El amonio es tóxico (encefalopatía hepática) y pasa al ciclo de la urea'},
+  {n:'Ciclo de la urea',where:'Hígado (mitocondria y citosol)',sub:'NH₄⁺, CO₂, aspartato y ATP',prod:'Urea, que se elimina por el riñón',enz:'Carbamoil fosfato sintetasa I, ornitina transcarbamilasa y arginasa',fin:'Detoxificar el amonio',rel:'El fumarato se conecta con el ciclo de Krebs; el aspartato proviene de la transaminación'},
+  {n:'Esqueleto carbonado',where:'Hígado y músculo',sub:'α-cetoácidos',prod:'Glucosa (aminoácidos glucogénicos) o acetil-CoA/cuerpos cetónicos (cetogénicos)',enz:'Varían según el aminoácido',fin:'Obtener energía o glucosa durante el ayuno',rel:'Se une a la gluconeogénesis y al ciclo de Krebs'}],
+  title:'Rutas de Proteínas',
+  case:{text:'Paciente con desnutrición proteico-energética: pérdida de masa muscular, edema y albúmina baja.',
+   q:'Si el aporte de energía es insuficiente, ¿qué ocurre con las proteínas musculares?',opts:['Se degradan y sus aminoácidos aportan a la gluconeogénesis','Se almacenan como glucógeno muscular','Se convierten directamente en triglicéridos'],ok:0,
+   why:'El músculo libera aminoácidos (como alanina) que el hígado usa para producir glucosa; el nitrógeno se elimina como urea. La albúmina baja reduce la presión oncótica y favorece el edema.'}},
+ fat:{steps:[
+  {n:'Lipólisis',where:'Tejido adiposo',sub:'Triglicéridos',prod:'Glicerol y 3 ácidos grasos',enz:'Lipasa sensible a hormonas (la activan glucagón y adrenalina; la inhibe la insulina)',fin:'Movilizar las reservas de energía durante el ayuno',rel:'El glicerol entra a la gluconeogénesis o a la glucólisis; los ácidos grasos viajan unidos a albúmina'},
+  {n:'Transporte',where:'Citosol → mitocondria',sub:'Ácido graso, CoA, ATP y carnitina',prod:'Acil-CoA dentro de la mitocondria',enz:'Acil-CoA sintetasa y carnitina palmitoiltransferasa I (CPT-I)',fin:'Introducir los ácidos grasos a la mitocondria',rel:'La CPT-I es inhibida por malonil-CoA, intermediario de la síntesis de ácidos grasos'},
+  {n:'Beta-oxidación',where:'Matriz mitocondrial',sub:'Acil-CoA',prod:'Por cada ciclo: acetil-CoA, NADH y FADH₂',enz:'Acil-CoA deshidrogenasas, enoil-CoA hidratasa, 3-hidroxiacil-CoA deshidrogenasa y tiolasa',fin:'Obtener acetil-CoA y coenzimas reducidas',rel:'Alimenta el ciclo de Krebs y la cadena respiratoria'},
+  {n:'Acetil-CoA',where:'Mitocondria',sub:'Acetil-CoA',prod:'Entra al ciclo de Krebs o forma cuerpos cetónicos',enz:'Citrato sintasa; HMG-CoA sintasa (cetogénesis hepática)',fin:'Punto de convergencia de carbohidratos, proteínas y grasas',rel:'Si falta oxaloacetato (ayuno, diabetes descompensada) se favorece la cetogénesis'}],
+  title:'Rutas de Grasas',
+  case:{text:'Paciente con ayuno prolongado o diabetes descompensada: aliento cetónico y pérdida de peso.',
+   q:'Cuando llega mucho acetil-CoA de la beta-oxidación y falta oxaloacetato, ¿qué sucede en el hígado?',opts:['Se forman cuerpos cetónicos','Se sintetiza más glucógeno','Aumenta el ciclo de la urea'],ok:0,
+   why:'El acetil-CoA se desvía a cetogénesis (acetoacetato, β-hidroxibutirato y acetona). Un exceso puede causar cetoacidosis; por eso se vigilan glucemia, cetonas y estado ácido-base.'}}
+};
+function renderDetail(k,i){
+  const s=PATHS[k].steps[i];
+  $('det-'+k).innerHTML=`<h4>${s.n}</h4><span class="rm-where">📍 ${s.where}</span><dl><dt>Sustratos</dt><dd>${s.sub}</dd><dt>Productos</dt><dd>${s.prod}</dd><dt>Enzimas</dt><dd>${s.enz}</dd><dt>Finalidad</dt><dd>${s.fin}</dd><dt>Relación</dt><dd>${s.rel}</dd></dl>`;
+  document.querySelectorAll('#chips-'+k+' .rm-chip').forEach((c,j)=>c.classList.toggle('active',j===i));
+}
+function renderCase(k){
+  const c=PATHS[k].case;
+  $('case-'+k).innerHTML=(c.badge?`<div class="rm-meter">${c.badge}</div>`:'')+`<p>${c.text}</p><p><strong>${c.q}</strong></p>`+
+    c.opts.map((o,j)=>`<button class="rm-opt" onclick="answerCase('${k}',${j},this)">${o}</button>`).join('')+`<div class="rm-fb" id="fb-${k}"></div>`;
+}
+function answerCase(k,j,btn){
+  const c=PATHS[k].case;
+  btn.parentElement.querySelectorAll('.rm-opt').forEach((b,x)=>{b.classList.toggle('ok',x===c.ok);if(x===j&&x!==c.ok)b.classList.add('no')});
+  $('fb-'+k).textContent=(j===c.ok?'✅ Correcto. ':'📌 Revisa: ')+c.why;
+}
+function rmTab(k,scroll){
+  document.querySelectorAll('.rm-tab').forEach(b=>b.classList.toggle('active',b.dataset.k===k));
+  document.querySelectorAll('.rm-panel').forEach(p=>p.classList.toggle('active',p.id==='rm-'+k));
+  if(k==='carb')setTimeout(mResize,60);
+  if(scroll)$('rutas-metabolicas').scrollIntoView({behavior:'smooth'});
+}
+function initRutas(){
+  ['prot','fat'].forEach(k=>{
+    $('rm-'+k).innerHTML=`<div class="rm-main"><div class="rm-box"><div class="rm-box-h">${PATHS[k].title}</div><div class="rm-box-b"><div class="rm-flow" id="chips-${k}"></div><div class="rm-detail" id="det-${k}"></div></div></div><div class="rm-box"><div class="rm-box-h">🩺 Aplicación clínica</div><div class="rm-box-b rm-case" id="case-${k}"></div></div></div>`;
+  });
+  ['carb','prot','fat'].forEach(k=>{
+    $('chips-'+k).innerHTML=PATHS[k].steps.map((s,i)=>`<button class="rm-chip" onclick="${k==='carb'?'mSelect':'rmStep.bind(null,\''+k+'\')'}(${i})">${s.n}</button>`).join('');
+    renderDetail(k,0);renderCase(k);
+  });
+}
+function rmStep(k,i){renderDetail(k,i)}
+
+/* ---- Visor 3D / VR de carbohidratos ---- */
+let mScene,mCam,mRen,mGroup,mNodes=[],mMeshes=[],mPins=[],mStep=0,mSway=true,mTour=null,mVR=false,mVisible=true;
+let mRotY=0.2,mRotX=0.08,mZoom=0,mDrag=false,mDist=0,mpx=0,mpy=0,mT=0,mPinch=0;
+const mPtr=new Map();
+const mStageEl=$('mStage'),mCanvas=$('mCanvas'),mHotEl=$('mHot');
+
+function initMetab(){
+  if(typeof THREE==='undefined'){mStageEl.innerHTML='<div style="padding:2rem;color:#ffd95e">No se pudo cargar el motor 3D. Verifica tu conexión a internet.</div>';return}
+  mScene=new THREE.Scene();
+  mCam=new THREE.PerspectiveCamera(45,1,0.1,100);
+  mRen=new THREE.WebGLRenderer({canvas:mCanvas,antialias:true,alpha:true});
+  mRen.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  mScene.add(new THREE.AmbientLight(0xffffff,0.7));
+  const dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(6,10,12);mScene.add(dl);
+  const dl2=new THREE.DirectionalLight(0xF2B705,0.35);dl2.position.set(-8,-6,-8);mScene.add(dl2);
+  mGroup=new THREE.Group();mScene.add(mGroup);
+  buildMetab();mResize();
+  mSelect(0);
+  const rc=new THREE.Raycaster(),pt=new THREE.Vector2();
+  mStageEl.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;
+    mPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(mPtr.size===2){const p=[...mPtr.values()];mPinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
+    mDrag=true;mDist=0;mpx=e.clientX;mpy=e.clientY;
+  });
+  window.addEventListener('pointermove',e=>{
+    if(mPtr.has(e.pointerId))mPtr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(mPtr.size===2){const p=[...mPtr.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);mZoomBy((mPinch-d)*0.05);mPinch=d;mDist=99;return}
+    if(!mDrag)return;
+    const dx=e.clientX-mpx,dy=e.clientY-mpy;mDist+=Math.hypot(dx,dy);
+    mRotY+=dx*0.008;mRotX=Math.max(-0.7,Math.min(0.7,mRotX+dy*0.006));mpx=e.clientX;mpy=e.clientY;
+  });
+  const end=e=>{
+    mPtr.delete(e.pointerId);
+    if(!mDrag||mPtr.size)return;
+    mDrag=false;
+    if(mDist<6&&e.type==='pointerup'){
+      const r=mCanvas.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
+      const cx=mVR?((e.clientX-r.left)%(r.width/2))/(r.width/2):(e.clientX-r.left)/r.width;
+      pt.x=cx*2-1;pt.y=-((e.clientY-r.top)/r.height)*2+1;
+      mCam.position.x=0;mCam.lookAt(0,0,0);
+      rc.setFromCamera(pt,mCam);
+      const h=rc.intersectObjects(mMeshes,false);
+      if(h.length)mSelect(h[0].object.userData.step);
+    }
+  };
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
+  mStageEl.addEventListener('wheel',e=>{e.preventDefault();mZoomBy(e.deltaY*0.01)},{passive:false});
+  window.addEventListener('resize',mResize);
+  window.addEventListener('orientationchange',()=>setTimeout(mResize,250));
+  new IntersectionObserver(en=>{mVisible=en[0].isIntersecting}).observe(mStageEl);
+  mLoop();
+}
+
+function mNew(step,x){const n={step,g:new THREE.Group(),mats:[]};n.rot=n.g;n.g.position.x=x;mGroup.add(n.g);mNodes.push(n);return n}
+function mk(n,geo,c,x=0,y=0,z=0,parent){
+  const mat=new THREE.MeshStandardMaterial({color:c,roughness:0.35,metalness:0.1,emissive:c,emissiveIntensity:0});
+  const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.userData.step=n.step;
+  (parent||n.g).add(m);n.mats.push(mat);mMeshes.push(m);return m;
+}
+function bond(n,a,b,parent){
+  const d=new THREE.Vector3().subVectors(b,a),len=d.length();
+  const m=mk(n,new THREE.CylinderGeometry(0.06,0.06,len,8),0xb7cfc0,0,0,0,parent);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+}
+function buildMetab(){
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),S=r=>new THREE.SphereGeometry(r,18,18);
+  // 0 · Glucosa (anillo de 6 carbonos con oxígenos)
+  let n=mNew(0,-6.2);const ring=[];
+  for(let k=0;k<6;k++){const a=k*Math.PI/3;ring.push(V(Math.cos(a)*0.75,Math.sin(a)*0.75,0))}
+  ring.forEach((p,k)=>{mk(n,S(0.2),0x9db3a5,p.x,p.y,p.z);const o=p.clone().multiplyScalar(1.75);mk(n,S(0.14),0xE5484D,o.x,o.y,o.z);bond(n,p,o);bond(n,p,ring[(k+1)%6])});
+  // 1 · Glucólisis (cadena en zigzag de intermediarios)
+  n=mNew(1,-3.1);const zz=[];
+  for(let k=0;k<8;k++)zz.push(V(k%2?0.35:-0.35,1.4-k*0.4,0));
+  zz.forEach((p,k)=>{mk(n,S(0.17),0xF2B705,p.x,p.y,p.z);if(k)bond(n,zz[k-1],p)});
+  // 2 · Piruvato (dos cadenas de 3 carbonos)
+  n=mNew(2,0);
+  [0.75,-0.75].forEach(y=>{const t=[V(-0.55,y-0.15,0),V(0,y+0.2,0),V(0.55,y-0.15,0)];t.forEach((p,k)=>{mk(n,S(0.2),k===1?0xE86A8A:0xF08FA6,p.x,p.y,p.z);if(k)bond(n,t[k-1],p)})});
+  // 3 · Ciclo de Krebs (anillo giratorio)
+  n=mNew(3,3.1);n.rot=new THREE.Group();n.g.add(n.rot);
+  const pts=[];for(let k=0;k<8;k++){const a=k*Math.PI/4;pts.push(V(Math.cos(a)*1.1,Math.sin(a)*1.1,0))}
+  pts.forEach((p,k)=>{mk(n,S(0.2),0x3FAE72,p.x,p.y,p.z,n.rot);bond(n,p,pts[(k+1)%8],n.rot)});
+  mk(n,new THREE.TorusGeometry(1.1,0.03,8,48),0xBFE8CC,0,0,0,n.rot);
+  // 4 · ATP (estrella dorada)
+  n=mNew(4,6.2);
+  mk(n,new THREE.IcosahedronGeometry(0.6,1),0xF2B705);
+  for(let k=0;k<16;k++){const y=1-2*(k+0.5)/16,r=Math.sqrt(1-y*y),a=k*2.399963,d=V(Math.cos(a)*r,y,Math.sin(a)*r);
+    const c=mk(n,new THREE.ConeGeometry(0.18,0.6,8),0xFFD84D);c.position.copy(d).multiplyScalar(0.95);c.quaternion.setFromUnitVectors(V(0,1,0),d)}
+  // Flechas entre etapas
+  [-4.65,-1.55,1.55,4.65].forEach(x=>{
+    const a=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.55,12),new THREE.MeshStandardMaterial({color:0xF2B705}));
+    a.rotation.z=-Math.PI/2;a.position.x=x;mGroup.add(a);
+    const s=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.5,8),new THREE.MeshStandardMaterial({color:0xF2B705}));
+    s.rotation.z=Math.PI/2;s.position.x=x-0.45;mGroup.add(s);
+  });
+  // Etiquetas flotantes
+  mNodes.forEach((nd,i)=>{
+    const b=document.createElement('button');b.className='hotspot-pin';
+    b.innerHTML=`<span class="hotspot-dot" style="background:#F2B705"></span>${PATHS.carb.steps[i].n}`;
+    b.addEventListener('pointerdown',e=>e.stopPropagation());
+    b.onclick=e=>{e.stopPropagation();mSelect(i)};
+    mHotEl.appendChild(b);mPins.push({nd,b});
+  });
+}
+
+function mSelect(i){
+  mStep=i;renderDetail('carb',i);
+  const s=PATHS.carb.steps[i];
+  $('mFsT').textContent=s.n;$('mFsD').textContent=s.fin+'. Enzimas: '+s.enz+'.';
+}
+function mZoomBy(d){mZoom=Math.max(-5,Math.min(12,mZoom+d))}
+function mToggleTour(){
+  if(mTour){clearInterval(mTour);mTour=null;$('mTourBtn').textContent='▶ Recorrido guiado';return}
+  $('mTourBtn').textContent='⏸ Detener recorrido';
+  mTour=setInterval(()=>mSelect((mStep+1)%5),3500);
+}
+function mEnterFs(){
+  mStageEl.classList.add('fs');document.body.classList.add('fs-lock');
+  if(mStageEl.requestFullscreen)mStageEl.requestFullscreen().catch(()=>{});
+  setTimeout(mResize,80);
+}
+function mExitFs(){
+  mSetVR(false);
+  mStageEl.classList.remove('fs');document.body.classList.remove('fs-lock');
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+  setTimeout(mResize,80);
+  $('rutas-metabolicas').scrollIntoView({block:'start'});
+}
+function mSetVR(on){
+  mVR=on;mStageEl.classList.toggle('vr',on);$('mVrBtn').classList.toggle('active',on);
+  if(on){
+    if(!mStageEl.classList.contains('fs'))mEnterFs();
+    try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+  }else{try{screen.orientation.unlock()}catch(e){}}
+  setTimeout(mResize,100);
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&mStageEl.classList.contains('fs')){mSetVR(false);mStageEl.classList.remove('fs');document.body.classList.remove('fs-lock')}
+  setTimeout(mResize,80);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mStageEl.classList.contains('fs'))mExitFs()});
+function mResize(){if(!mRen)return;const w=mStageEl.clientWidth,h=mStageEl.clientHeight;if(w&&h)mRen.setSize(w,h,false)}
+
+function mLoop(){
+  requestAnimationFrame(mLoop);
+  if(!mVisible)return;
+  mT+=0.016;
+  const w=mStageEl.clientWidth,h=mStageEl.clientHeight;if(!w||!h)return;
+  mGroup.rotation.y=mRotY+(mSway&&!mDrag?Math.sin(mT*0.5)*0.4:0);
+  mGroup.rotation.x=mRotX;
+  mNodes.forEach((nd,i)=>{
+    const on=i===mStep,s=on?1.12+0.05*Math.sin(mT*4):1;
+    nd.g.scale.setScalar(nd.g.scale.x+(s-nd.g.scale.x)*0.15);
+    nd.mats.forEach(m=>m.emissiveIntensity=on?0.4:0);
+  });
+  mNodes[3].rot.rotation.z-=mStep===3?0.03:0.008;
+  mNodes[4].g.rotation.y+=0.02;mNodes[4].g.rotation.x+=0.007;
+  const eff=(mVR?w/2:w)/h,z=Math.max(14,8/(0.4142*eff))+mZoom;
+  mCam.position.set(0,0.5,Math.max(8,z));
+  if(mVR){
+    const hw=w/2;mRen.setScissorTest(true);mCam.aspect=hw/h;mCam.updateProjectionMatrix();
+    [[-0.35,0],[0.35,hw]].forEach(([dx,x])=>{mCam.position.x=dx;mCam.lookAt(0,0,0);mRen.setViewport(x,0,hw,h);mRen.setScissor(x,0,hw,h);mRen.render(mScene,mCam)});
+  }else{
+    mRen.setScissorTest(false);mCam.aspect=w/h;mCam.updateProjectionMatrix();mCam.lookAt(0,0,0);
+    mRen.setViewport(0,0,w,h);mRen.render(mScene,mCam);
+    if(mHotEl){const v=new THREE.Vector3();
+      mPins.forEach(({nd,b})=>{v.set(nd.g.position.x,2.1,0).applyMatrix4(mGroup.matrixWorld).project(mCam);
+        b.style.display=v.z>1?'none':'flex';b.style.left=((v.x*0.5+0.5)*w)+'px';b.style.top=((-v.y*0.5+0.5)*h)+'px'});}
+  }
+}
+initRutas();
+window.addEventListener('DOMContentLoaded',initMetab);
+
 /* ===== 1. TABS Y PROGRESO ===== */
 function openWeek(i){
   const p=document.querySelectorAll('.week-panel'),b=document.querySelectorAll('.tab-btn');
@@ -504,7 +870,7 @@ function init3D(){
   scene.add(new THREE.AmbientLight(0xffffff,0.65));
   const d1=new THREE.DirectionalLight(0xffffff,0.95);d1.position.set(10,15,12);scene.add(d1);
   const d2=new THREE.DirectionalLight(0xF2B705,0.4);d2.position.set(-10,-8,-10);scene.add(d2);
-  gridHelper=new THREE.GridHelper(14,14,0xF2B705,0x1b5fa8);
+  gridHelper=new THREE.GridHelper(14,14,0xF2B705,0x2E8B57);
   gridHelper.position.y=-6.2;scene.add(gridHelper);
   helixGroup=new THREE.Group();scene.add(helixGroup);
   buildDNAHelix();setupPointerControls();animate();
@@ -708,7 +1074,7 @@ function checkDNA(){
   templateSequence.forEach((base,idx)=>{
     const s=document.getElementById(`base-${idx}`),v=s.value;
     currentComplement[idx]=v||'?';
-    if(!v){incomplete++;s.style.background='#1b5fa8'}
+    if(!v){incomplete++;s.style.background='#2E8B57'}
     else if(v===complementMap[base])s.style.background='#1E8E5A';
     else{errors++;s.style.background='#D13438'}
   });
